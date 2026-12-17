@@ -6,12 +6,12 @@ Dokumentasi komprehensif yang mengkonsolidasikan seluruh tutorial, panduan, dan 
 
 ## 📑 Daftar Isi
 
-1. [Panduan Strategi & Prompt Siap Pakai (Antigravity IDE, Aider CLI, & Ponytail)](#1-panduan-strategi--prompt-siap-pakai-antigravity-ide-aider-cli--ponytail)
-   * 1.1 [Contekan Cepat: Pilih Model & Tingkatan Sesuai Tahap (Anti-Bingung)](#11-contekan-cepat-pilih-model--cockpit-sesuai-tahap)
-   * 1.2 [Alur Utama Pembangunan & Perombakan Fitur (3 Tahap Terpadu)](#12-alur-utama-pembangunan--perombakan-fitur-3-tahap-terpadu)
+1. [Panduan Strategi & Prompt Siap Pakai (Mode `/swarm`, Matriks Low–XHigh, Aider CLI, & Ponytail)](#1-panduan-strategi--prompt-siap-pakai-antigravity-ide-aider-cli--ponytail)
+   * 1.1 [Contekan Cepat: Pilih Model & Tingkat Penalaran (`Low` / `Medium` / `High` / `XHigh`)](#11-contekan-cepat-pilih-model--cockpit-sesuai-tahap)
+   * 1.2 [Alur Utama Pembangunan & Perombakan Fitur (2-Prompt Fast-Track di `/swarm`)](#12-alur-utama-pembangunan--perombakan-fitur-3-tahap-terpadu)
      * [Alur Pasca-Implementasi: Modifikasi & Fitur Lanjutan (Hemat Token)](#alur-pasca-implementasi-modifikasi--penambahan-fitur-lanjutan-hemat-token)
-   * 1.3 [Tiga Prompt Spesialis Ringkas (Atasi Bug, Rapikan Kode /ponytail, & Mode Otak-Tangan)](#13-tiga-prompt-spesialis-ringkas-di-luar-bikin-fitur-baru)
-   * 1.4 [Empat "Golden Rules" Anti-Blunder (Termasuk Anti-Sycophancy)](#14-tiga-golden-rules-anti-blunder)
+   * 1.3 [Tiga Prompt Spesialis Ringkas (Atasi Bug 3-Tier, Rapikan Kode `/ponytail`, & Mode Otak-Tangan)](#13-tiga-prompt-spesialis-ringkas-di-luar-bikin-fitur-baru)
+   * 1.4 [Empat "Golden Rules" Anti-Blunder (Termasuk Anti-Sycophancy & Disiplin Effort)](#14-tiga-golden-rules-anti-blunder)
 2. [Docstring Translator Bilingual](#2-docstring-translator-bilingual)
 3. [Sinkronisasi Git vibe_tools (Pindah PC ⇄ Laptop, Pengguna Publik, & Fork Global)](#3-sinkronisasi-git-vibe_tools-pindah-pc--laptop-pengguna-publik--fork-global)
    * 3.1 [Skenario Pindah PC ⇄ Laptop Anti-Bentrok](#31-skenario-pindah-pc--laptop-anti-bentrok)
@@ -37,47 +37,56 @@ Dokumentasi komprehensif yang mengkonsolidasikan seluruh tutorial, panduan, dan 
 
 ---
 
-## 1. Panduan Strategi & Prompt Siap Pakai (Mode `/swarm` Dual-Orchestrator, Aider CLI, & Ponytail)
+<a id="1-panduan-strategi--prompt-siap-pakai-antigravity-ide-aider-cli--ponytail"></a>
+## 1. Panduan Strategi & Prompt Siap Pakai (Mode `/swarm`, Matriks `Low`–`XHigh`, Aider CLI, & Ponytail)
 
-Panduan praktis satu pintu untuk merancang, memperbaiki bug, dan mengeksekusi kodingan secara terstruktur tanpa *over-engineering* (**`/ponytail`**), **0x ganti dropdown manual di tengah jalan**, serta **hemat kuota Claude hingga 85%+** dengan **Mode `/swarm` Native Antigravity**: Anda cukup parkir dropdown di **`Gemini 4 Neon (High)` / `Orchestrator (Neon)`** (atau **`Orchestrator (Argon)` / `Gemini 4 Argon (High)`** saat mode hemat Claude/refactor berat) sebagai **Coordinator**, dan biarkan Coordinator memanggil serta mematikan worker **`Claude Sonnet / Opus`** atau **`Gemini Argon / Hydrogen / Flash`** secara otomatis di ruang konteks bersih (*starts fresh*).
+Panduan praktis satu pintu untuk merancang, menginvestigasi bug, dan mengeksekusi kode secara **hemat token namun tetap kritis & akurat** tanpa *over-engineering* (**`/ponytail`**). Dengan **Mode `/swarm` Native Antigravity**, Anda cukup memarkir dropdown harian di **`Gemini 4 Neon (Medium)`** *(atau naik ke **`Gemini 4 Neon (High)` / `Orchestrator (Gemini 4 Neon High)`** hanya untuk sesi desain/fitur besar)* sebagai **Coordinator**, lalu biarkan Coordinator memanggil serta langsung mematikan (`kill`) worker **`Claude Sonnet 5.5` / `Claude Opus 5.5`** maupun **`Gemini 4 Carbon` / `Gemini 4 Hydrogen`** pada tingkat penalaran (`Low` / `Medium` / `High` / `Extra High`) yang paling pas.
 
 <a id="11-contekan-cepat-pilih-model--cockpit-sesuai-tahap"></a>
-### 🧠 1.1 Contekan Cepat: Mode `/swarm` Dual-Orchestrator & Strategi 3 Pool Kuota (Anti-Ribet!)
+### 🧠 1.1 Contekan Cepat: Katalog Model Terbaru & Matriks Penalaran (`Low` / `Medium` / `High` / `XHigh`)
 
 > [!TIP]
-> **Aturan Emas Parkir Dropdown & Manajemen 3 Pool Kuota (`/swarm`):**
-> 1. **Pahami 3 Pool (Ember) Kuota Terpisah di Antigravity**:
->    - **Pool 1 — Harian (`Orchestrator (Neon)`, `Gemini 4 Neon`, `Hydrogen`, `3.8 Flash`)**: Reset paling cepat (harian/jam). Gunakan **`Gemini 4 Neon (High)`** atau **`Orchestrator (Neon)`** sebagai **Parkir Dropdown Harian Utama**.
->    - **Pool 2 — Mingguan (`Orchestrator (Argon)`, `Gemini 4 Argon`)**: Reset tiap **7 hari** (terpisah 100% dari Pool Neon & Claude!). Gunakan **`Orchestrator (Argon)`** / **`Gemini 4 Argon (High)`** sebagai **Coordinator Cadangan Strategis & Refactor Berat** (saat kuota Claude kritis `<= 15%`, saat Pool Neon menurun, atau saat memimpin Tahap 2+3 multi-file). *Jangan diparkir 100% untuk obrolan ringan harian agar kuota mingguan tetap awet.*
->    - **Pool 3 — Premium (`Claude Sonnet 5.5`, `Claude Opus 5.5`, `GPT-OSS 120B`)**: Semua model Claude berbagi **1 pool kuota yang sama** dan reset beberapa hari sekali. **DILARANG KERAS memarkir `Claude Opus` sebagai Orchestrator/Coordinator dropdown** karena riwayat chat panjang & loop tool CLI akan langsung menguras habis kuota Claude Anda!
-> 2. **Awali Prompt Utama dengan `/swarm`**: Trigger ini mengaktifkan tool `swarm` sehingga Coordinator (`Neon` / `Argon`) dapat mengecek sisa kuota (`swarm(action="models")`), memanggil worker model spesifik (`add`), dan langsung mematikannya (`kill`) setelah 1 giliran.
-> 3. **Bebas Polusi Konteks Tanpa `/compact` Manual**: Setiap worker yang dipanggil via `swarm(action="add")` otomatis lahir di ruang percakapan baru (**0% sampah history** ikut terkirim!).
-> 4. **Rem Anti-Boros Orchestrator (*3-Tier Escalation*)**:
->    - *Catatan:* Model berlabel `Orchestrator` punya kecenderungan alami suka men-spawn worker. Untuk mencegah overhead token worker pada tugas sepele, protokol ini memasang **Rem Tier 1**:
->    - **Tier 1 (Bug 1–2 file jelas / edit rutin)** ➔ Coordinator (`Neon` / `Argon`) wajib selesaikan sendiri (**DILARANG spawn worker = 0% kuota Claude & 0 overhead worker**).
->    - **Tier 2 (Tugas multi-file / logika / arsitektur)** ➔ Coordinator otomatis spawn **maks 1 worker `Claude Sonnet (Low)`** (`brief` English `< 60 baris`, jawaban Claude `<= 35 baris` English diff/bullet) ➔ **langsung `kill`**.
->    - **Tier 3 (Buntu / Red-Team ekstrem)** ➔ Coordinator otomatis eskalasi ke **`Claude Sonnet (Medium)`** atau **`Claude Opus (High)`** (tetap 1 worker 1-turn + auto-`kill`).
+> **Aturan Emas Parkir Dropdown & Manajemen Kuota Model Terbaru (`/swarm`):**
+> 1. **Pahami 2 Pool Kuota Native Antigravity + 1 Ban Serep Eksternal**:
+>    - **Pool 1 — Keluarga Gemini (`Gemini 4 Neon`, `Gemini 4 Carbon`, `Gemini 4 Hydrogen`, `Orchestrator`)**: Berbagi jendela kuota rolling. Kunci mengawetkannya adalah **parkir harian di `Gemini 4 Neon (Medium)`** (bukan terus-menerus di `High`!), turunkan ke **`Low`** untuk scout/edit mekanis, dan naikkan ke **`High`/`XHigh`** hanya saat kompleksitas menuntut.
+>    - **Pool 2 — Keluarga Claude (`Claude Sonnet 5.5`, `Claude Opus 5.5`)**: Pool terpisah yang sangat tajam & kritis untuk *Devil's Advocate*, validasi kontrak, dan diff rumit. **DILARANG KERAS memarkir `Claude Opus` atau `Claude Sonnet` di dropdown Coordinator** — riwayat chat panjang + loop terminal langsung menguras pool Claude! Panggil khusus sebagai **1-turn worker (`starts fresh`) + langsung `kill`**.
+>    - **Pool 3 — Ban Serep Eksternal (`OpenRouter MCP` & `Aider CLI :free`)**: Aktifkan hanya jika kedua pool Antigravity sedang kritis/limit.
+> 2. **Awali Prompt Utama dengan `/swarm`**: Mengaktifkan `swarm` agar Coordinator dapat mengecek sisa kuota (`swarm(action="models")`), memilih tingkat penalaran tepat (`Low`/`Medium`/`High`/`XHigh`), memanggil worker (`add`), dan mematikannya (`kill`) segera setelah 1 respons.
+> 3. **Bebas Polusi Konteks Tanpa `/compact` Manual**: Setiap worker lahir di percakapan baru (**0% history sampah**). Kirim *Fact Packet* padat **English `< 60 baris`**, batasi output worker **`<= 35 baris` English**.
+> 4. **Rem Anti-Boros (*3-Tier Escalation*)**:
+>    - **Tier 1 (Bug/edit 1–2 file jelas)** ➔ Coordinator (`Gemini 4 Neon Medium/High`) selesaikan langsung sendiri (**DILARANG spawn worker = 0% kuota Claude & 0 overhead**).
+>    - **Tier 2 (Multi-file / logika / validasi kontrak)** ➔ Spawn **maks 1 worker `Claude Sonnet 5.5 (Low)`** (naik ke **`Medium`** bila lintas 3+ modul atau butuh kritik arsitektur ketat) ➔ **langsung `kill`**.
+>    - **Tier 3 (Buntu / *race condition* / Red-Team ekstrem)** ➔ Eskalasi ke **1x worker `Claude Opus 5.5 (Medium)`** (hemat & sudah sangat tajam) atau **`Claude Opus 5.5 (High)`** khusus kasus paling ekstrem ➔ **langsung `kill`**.
 > 5. **Mode Hemat & Fallback Otomatis Jika Kuota Claude Kritis (`<= 15%`) atau Limit**:
->    - **Fallback #1 (100% Native Antigravity — Pool Mingguan/Harian):** Jika `swarm(action="models")` menunjukkan kuota Claude `<= 15%` atau habis, Coordinator otomatis mengalihkan tugas worker Otak ke **`Gemini 4 Argon (High)` / `Orchestrator (Argon)`** (arsitektur/kontrak) atau **`Gemini 4 Hydrogen (High / XHigh)`** (bug pelik/rumus) — **0% memotong sisa kuota Claude!**
+>    - **Fallback #1 (Native Pool Gemini — 0% Kuota Claude):** Alihkan worker Otak ke **`Gemini 4 Carbon (High)`** (arsitektur/kontrak/refactor) atau **`Gemini 4 Hydrogen (High / XHigh)`** (bug pelik/algoritma/probe mendalam).
 >    - **Fallback #2 (Ban Serep MCP):** Panggil `openrouter:tanya_openrouter(model="r1")` atau `model="claude"` / `:free`.
-> 6. **Kapan Buka *New Conversation*?** Selama masih di **1 fitur / 1 kasus bug yang sama**, tidak perlu *New Conversation*. Buka *New Conversation* (atau `/compact` 1x) hanya saat **pindah ke fitur baru yang berbeda topik** agar Coordinator tetap ringan.
-> 7. **Matikan MCP Berat Tak Terpakai**: Nonaktifkan MCP seperti `rea` (~160+ tools) saat coding harian agar tidak membayar pajak tetap ribuan token di setiap prompt.
+> 6. **Kapan Buka *New Conversation*?** Tetap di chat yang sama selama masih mengerjakan **1 fitur / 1 kasus bug**; buka *New Conversation* (atau `/compact` 1x) saat berpindah ke topik/fitur yang tidak berhubungan.
+> 7. **Matikan MCP Berat Tak Terpakai**: Nonaktifkan MCP besar seperti `rea` saat coding harian agar tidak membayar pajak ribuan token di tiap giliran.
 
-#### 🎛️ Peta Peran Tim Otomatis di Dalam `/swarm` (3 Pool Kuota Terpisah)
+#### 🎯 Matriks Disiplin Tingkat Penalaran (`Low` / `Medium` / `High` / `Extra High`)
 
-| Peran di `/swarm` | Model & Pool Kuota | Tugas Spesifik & Batas Ketat |
+| Tingkat | Karakter & Efisiensi Token | Kapan WAJIB Dipakai | Kapan DILARANG Dipakai |
+| :--- | :--- | :--- | :--- |
+| 🟢 **`Low`** *(Instan & Paling Hemat)* | Minim *thinking token*; fokus aksi cepat di atas fakta yang sudah padat. | • **Scout & Ekstraksi Fakta**: `Gemini 4 Neon (Low)` (cari `file:line`, ekstrak `< 60 baris`).<br>• **Worker Otak Tier 2 Standar**: `Claude Sonnet 5.5 (Low)` (validasi kontrak, review ringkas, diff 2–3 file dengan bukti lengkap).<br>• Edit mekanis / dokumentasi / rename rutin (`Gemini 4 Neon Low`). | Jangan dipakai merancang arsitektur dari nol atau menebak akar bug tanpa probe CLI. |
+| 🟡 **`Medium`** *(Sweet Spot Harian — Default!)* | **Rasio Kritis ÷ Token Terbaik!** Cukup kritis menantang asumsi, 2x–3x lebih awet daripada `High`. | • **Parkir Dropdown Harian**: **`Gemini 4 Neon (Medium)`**.<br>• **Refactor / Modularisasi Harian**: **`Gemini 4 Carbon (Medium)`**.<br>• **Worker Kritis Tier 2.5**: **`Claude Sonnet 5.5 (Medium)`** (konsultasi `/grill-me` kompleks, 3+ file lintas modul) & **`Claude Opus 5.5 (Medium)`** (eskalasi arsitektur sistemik tanpa membakar kuota secepat `Opus High`). | Jangan otomatis lompat ke `High` untuk tugas rutin bila `Medium` sudah akurat. |
+| 🟠 **`High`** *(Kritis & Sistemik — On-Demand)* | Penalaran mendalam untuk deteksi *blindspot*, *edge-case* tersembunyi, & integrasi multi-modul. | • **Coordinator Fitur Besar**: **`Gemini 4 Neon (High)`** / **`Orchestrator (Gemini 4 Neon High)`** atau **`Gemini 4 Carbon (High)`**.<br>• **Fallback Pengganti Claude (`<= 15%`)**: **`Gemini 4 Carbon (High)`** (arsitektur) & **`Gemini 4 Hydrogen (High)`** (bug pelik).<br>• **Eskalasi Maksimal**: **`Claude Sonnet 5.5 (High)`** / **`Claude Opus 5.5 (High)`** *(wajib 1-turn worker + auto-`kill`!)*. | **DILARANG parkir `High` terus-menerus** untuk chat ringan/revisi kecil (kuota cepat turun ke `< 15%`). |
+| 🔴 **`Extra High (XHigh)`** *(Khusus `Neon` & `Hydrogen`)* | Budget berpikir tertinggi khusus pembuktian mendalam & algoritma ekstrem. | • **Hanya 1-Turn Worker Darurat**: **`Gemini 4 Hydrogen (XHigh)`** (atau `Gemini 4 Neon XHigh`) saat bug sangat misterius (*race condition*, DSP/FFmpeg, COM/Win32, matematika) yang buntu di `High` atau saat menggantikan `Claude Opus High` ketika kuota Claude habis. | **DILARANG KERAS diparkir di dropdown harian** atau dipakai untuk CRUD/UI/refactor biasa. |
+
+#### 🎛️ Peta Peran Tim Otomatis di Dalam `/swarm` (Katalog Model Mutakhir)
+
+| Peran di `/swarm` | Model & Effort Disarankan | Tugas Spesifik & Batas Ketat |
 | :--- | :--- | :--- |
-| 🎼 **Coordinator Harian (Parkir Utama)** | 💡 **`Gemini 4 Neon (High)`** atau **`Orchestrator (Neon)`**<br>*(Pool 1 — Harian)* | Berinteraksi langsung dengan Anda (`ask_question`), menyelesaikan langsung tugas Tier 1 (1–2 file), menulis Spec/Tiket & kode utuh, menjalankan tes CLI & Triple-Gate, menyusun `brief` `< 60 baris` English, dan langsung me-`kill` worker. *(Pilih `Orchestrator (Neon)` jika ingin disiplin delegasi `/swarm` maksimal).* |
-| 🛡️ **Coordinator Arsitektur Berat / Mode Hemat Claude** | 🛡️ **`Orchestrator (Argon)`** atau **`Gemini 4 Argon (High)`**<br>*(Pool 2 — Mingguan 7 Hari)* | **Fungsi Ganda:** (1) Dipilih di dropdown saat memimpin Tahap 2+3 multi-modul berat atau saat Pool 1 menurun; (2) Di-spawn otomatis oleh Coordinator Neon untuk `/modular-refactor` (`> 250 baris` + Facade Pattern) ATAU sebagai **Pengganti Utama Claude (Fallback #1)** saat kuota Claude `<= 15%` / limit. |
-| ⚡ **Worker Scout** *(Opsional saat cari file luas)* | ⚡ **`Gemini 3.8 Flash (Medium)`**<br>*(Pool 1 — Harian)* | Mencari file lintas proyek & mengekstrak *Fact Packet* (`< 60 baris` English). **Dilarang `read_file` dump HTML/JSON/log mentah `> 5 KB`** (wajib 1-liner Python). |
-| 🧠 **Worker Otak Harian** *(Default Tier 2 — 85%)* | 🧠 **`Claude Sonnet 5.5 (Low)`**<br>*(Pool 3 — Premium Claude)* | **1-Turn Only + Auto-`kill`!** Mengeluarkan *blindspots*, pertanyaan tajam `/grill-me`, validasi kontrak Spec/Caller, atau `[ROOT_CAUSE] + [CLI_CHECK] + [CODE_DIFF]` dalam **English Telegraphic `<= 35 baris`** (tanpa tulis ulang file utuh). |
-| 👑 **Worker Otak Eskalasi** *(Tier 3 — 15% Buntu / Berat)* | 🧠 **`Claude Sonnet 5.5 (Medium)`** / 👑 **`Claude Opus 5.5 (High)`**<br>*(Pool 3 — Premium Claude)* | **Dilarang jadi Coordinator parkir!** Hanya di-spawn oleh Coordinator untuk **1 giliran (`<= 35 baris` English + auto-`kill`)** saat arsitektur sangat sistemik (4+ modul), Red-Team ekstrem, atau investigasi bug buntu. |
-| 🔬 **Worker Deep-Bug Fallback** *(Saat Claude Limit)* | 🔬 **`Gemini 4 Hydrogen (High / XHigh)`**<br>*(Pool 1 — Harian)* | Di-spawn otomatis menggantikan `Claude Opus` pada investigasi bug misterius / algoritma rumit ketika kuota Pool 3 (Claude) sedang habis atau kritis (`<= 15%`). |
+| 🎼 **Coordinator Harian (Parkir Default)** | 💡 **`Gemini 4 Neon (Medium)`**<br>*(Naik ke **`Neon High`** / **`Orchestrator (Gemini 4 Neon High)`** hanya untuk fitur besar)* | Berinteraksi dengan Anda (`ask_question`), membereskan langsung Tier 1 (1–2 file = **0 worker**), menulis Spec/Tiket & kode utuh, menjalankan Triple-Gate & CLI probe, menyusun `brief` `< 60 baris` English, dan langsung me-`kill` worker. |
+| 🛡️ **Spesialis Arsitektur & Refactor (Pool Gemini)** | 🛡️ **`Gemini 4 Carbon (Medium / High)`** atau **`Orchestrator (Carbon)`** | Dipakai untuk `/modular-refactor` (`> 250 baris` + Facade Pattern), perapihan multi-modul, ATAU sebagai **Pengganti Utama Claude (Fallback #1 Arsitektur)** saat kuota Claude `<= 15%` / limit. |
+| ⚡ **Worker Scout** *(Opsional saat cari file luas)* | ⚡ **`Gemini 4 Neon (Low)`** | Memindai file lintas proyek & menyusun *Fact Packet* (`< 60 baris` English). **Dilarang `read_file` dump HTML/JSON/log mentah `> 5 KB`** (wajib 1-liner Python). |
+| 🧠 **Worker Otak Harian** *(Default Tier 2 — 80%)* | 🧠 **`Claude Sonnet 5.5 (Low)`** *(naik **`Medium`** untuk 3+ modul / Devil's Advocate ketat)* | **1-Turn Only + Auto-`kill`!** Mengeluarkan *blindspots*, kritik tajam `/grill-me`, validasi kontrak/caller, atau `[ROOT_CAUSE] + [CLI_CHECK] + [CODE_DIFF]` dalam **English Telegraphic `<= 35 baris`** (tanpa tulis ulang file utuh). |
+| 👑 **Worker Otak Eskalasi** *(Tier 3 — 20% Berat/Buntu)* | 👑 **`Claude Opus 5.5 (Medium)`** *(naik **`High`** hanya untuk Red-Team/buntu ekstrem)* | **Dilarang jadi Coordinator parkir!** Hanya di-spawn untuk **1 giliran (`<= 35 baris` English + auto-`kill`)** saat arsitektur sangat sistemik (4+ modul), Red-Team brutal, atau bug buntu setelah `Sonnet Medium`. |
+| 🔬 **Worker Deep-Bug & Algoritma** *(Utama saat Claude Limit)* | 🔬 **`Gemini 4 Hydrogen (High)`** *(naik **`XHigh`** khusus buntu ekstrem)* | Spesialis investigasi bug rumit, *race condition*, algoritma/DSP/SDK eksternal, dan pengganti `Claude Opus` ketika kuota Pool Claude `<= 15%` atau limit. |
 
 <details>
 <summary>🌐 <b>(Ban Serep) OpenRouter MCP & Aider CLI — Hanya Jika Limit Antigravity Habis</b></summary>
 
-* **OpenRouter MCP (`tanya_openrouter`)**: Coordinator otomatis memakai ini sebagai **Fallback #2** (`model="r1"`, `"claude"`, atau `"free-reason"`) jika kuota Claude bawaan limit dan dibutuhkan otak non-Gemini.
+* **OpenRouter MCP (`tanya_openrouter`)**: Coordinator otomatis memakai ini sebagai **Fallback #2** (`model="r1"`, `"claude"`, atau `"free-reason"`) jika kedua pool native limit dan dibutuhkan otak non-Gemini.
 * **Aider CLI (`Rp 0` via `:free`)**: Untuk tiket tunggal hemat ekstrem di luar Antigravity, jalankan `aider` ➔ `/add <file>` (`cohere/north-mini-code:free`).
 </details>
 
@@ -86,9 +95,9 @@ Panduan praktis satu pintu untuk merancang, memperbaiki bug, dan mengeksekusi ko
 <a id="12-alur-utama-pembangunan--perombakan-fitur-3-tahap-terpadu"></a>
 ### 🚀 1.2 Alur Utama Pembangunan & Perombakan Fitur (2-Prompt Fast-Track di `/swarm`)
 
-> **Alur 2-Prompt Otomatis (Dropdown di `Gemini 4 Neon High` / `Orchestrator Neon`, atau `Orchestrator Argon` / `Argon High`):**
-> - **Prompt 1 (Tahap 1 — Konsultasi & `/grill-me`)**: Scout kode ➔ **Tembakan Claude #1** (*fatal flaws & pertanyaan tajam* ➔ auto-`kill`; otomatis dialihkan ke `Argon High` bila kuota Claude `<= 15%`/limit) ➔ Coordinator memandu `ask_question` interaktif & menulis **Draf Spesifikasi `.md`** + **Prompt Pengingat Siap-Salin**.
-> - **Prompt 2 (Tahap 2+3 Gabung — 1x Jalan Tuntas!)**: Begitu Anda menyetujui draf, Coordinator melakukan **Tembakan Claude #2** (*validasi kontrak, caller, & test oracle* ➔ auto-`kill`), menulis `docs/specs/0XX_*.md` + `docs/INDEX.md` + `docs/tickets/0XX_*/`, lalu **langsung mengeksekusi seluruh tiket + Triple-Gate Verification** sampai kode lulus 100%!
+> **Alur 2-Prompt Otomatis (Dropdown Default di `Gemini 4 Neon Medium` — naikkan ke `Neon High` / `Orchestrator (Gemini 4 Neon High)` atau `Carbon High` untuk fitur besar):**
+> - **Prompt 1 (Tahap 1 — Konsultasi & `/grill-me`)**: Scout kode (`Neon Low`/Coordinator) ➔ **Tembakan Otak #1** (*fatal flaws & pertanyaan tajam* via `Claude Sonnet 5.5 Low/Medium` ➔ auto-`kill`; otomatis dialihkan ke `Gemini 4 Carbon High` bila kuota Claude `<= 15%`/limit) ➔ Coordinator memandu `ask_question` interaktif & menulis **Draf Spesifikasi `.md`** + **Prompt Pengingat Siap-Salin**.
+> - **Prompt 2 (Tahap 2+3 Gabung — 1x Jalan Tuntas!)**: Begitu Anda menyetujui draf, Coordinator melakukan **Tembakan Otak #2** (*validasi kontrak, caller, & test oracle* ➔ auto-`kill`), menulis `docs/specs/0XX_*.md` + `docs/INDEX.md` + `docs/tickets/0XX_*/`, lalu **langsung mengeksekusi seluruh tiket + Triple-Gate Verification** sampai kode lulus 100%!
 >
 > 💡 **Format Wajib Rujukan Raw di Kotak Pengingat Otomatis AI**:
 > - File / Folder: `` `[nama_file.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/specs/nama_file.md#L1-1)` `` *(URL-encode `:` ➔ `%3A`, spasi ➔ `%20`)*
@@ -96,20 +105,22 @@ Panduan praktis satu pintu untuk merancang, memperbaiki bug, dan mengeksekusi ko
 
 <a id="tahap-1-brainstorming-detail--tanya-jawab-grill-me---masuk-ke-draf-awal"></a>
 #### 🔹 Tahap 1: Brainstorming Kritis & `/grill-me` ➔ Draf Spesifikasi `.md` (Prompt 1 dari 2)
-*Pastikan dropdown berada di **`Gemini 4 Neon (High)` / `Orchestrator (Neon)`** (atau **`Orchestrator (Argon)` / `Gemini 4 Argon (High)`**), lalu tempel prompt ini:*
+*Parkir dropdown di **`Gemini 4 Neon (Medium)`** (harian hemat) atau **`Gemini 4 Neon (High)` / `Orchestrator (Gemini 4 Neon High)`** (fitur besar), lalu tempel prompt ini:*
 
 ```markdown
-[swarm](slashCommand;swarm) MODE KONSULTASI & BRAINSTORMING MURNI (COORDINATOR NEON/ARGON + TEMBAKAN OTAK #1).
+[swarm](slashCommand;swarm) MODE KONSULTASI & BRAINSTORMING MURNI (COORDINATOR NEON/CARBON + TEMBAKAN OTAK #1).
 
 Kondisi / Ide Fitur:
 [Jelaskan fitur yang ingin dibuat / masalah yang ingin diselesaikan]
 
-PROTOKOL ORKESTRASI /SWARM (0x GANTI DROPDOWN & REM KUOTA 3-POOL):
-1. SCOUT FAKTA (COORDINATOR / WORKER FLASH):
-   - Cari lokasi file relevan & baca hanya slice fungsi terkait (< 80 baris). DILARANG `read_file` dump HTML/JSON/log mentah (> 5 KB).
+PROTOKOL ORKESTRASI /SWARM (HEMAT TOKEN & KRITIS):
+1. SCOUT FAKTA (COORDINATOR / WORKER `Gemini 4 Neon Low`):
+   - Cari lokasi file relevan, cek ringkas `docs/INDEX.md` & spec terkait, lalu baca hanya slice fungsi (< 80 baris). DILARANG `read_file` dump HTML/JSON/log mentah (> 5 KB).
    - Susun ringkasan Fact Packet (< 60 baris English telegraphic).
 2. TEMBAKAN OTAK #1 — DEVIL'S ADVOCATE (AUTO-KILL 1-TURN):
-   - Cek kuota via `swarm(action="models")`: jika kuota Claude > 15%, spawn maks 1 worker `Claude Sonnet (Low)` (atau `Medium`/`Opus` bila arsitektur sangat berat). Jika kuota Claude <= 15% atau limit, OTOMATIS gunakan worker `Gemini 4 Argon (High)` / `Orchestrator (Argon)` (0% potong kuota Claude!).
+   - Cek kuota via `swarm(action="models")`:
+     • Jika kuota Claude > 15%: spawn maks 1 worker `Claude Sonnet 5.5 (Low)` untuk fitur 1-3 modul, atau `Claude Sonnet 5.5 (Medium)` (eskalasi `Claude Opus 5.5 (Medium)` bila sistemik 4+ modul).
+     • Jika kuota Claude <= 15% atau limit: OTOMATIS gunakan worker `Gemini 4 Carbon (High)` (atau `Gemini 4 Hydrogen (High)` untuk masalah algoritmik/teknis pelik) — 0% kuota Claude!
    - Instruksikan worker menjawab <= 35 baris English padat: (a) 3-5 fatal flaws / blindspots / over-engineering, (b) 2-3 opsi pendekatan + trade-off, (c) daftar 3-5 pertanyaan `/grill-me` paling kritis.
    - WAJIB langsung `swarm(action="kill")` worker segera setelah 1 respons diterima!
 3. SESI INTERAKTIF `/grill-me` (COORDINATOR — 0% CLAUDE):
@@ -126,17 +137,17 @@ REM PENGAMAN & PENGINGAT OTOMATIS (STRICT):
 ```
 
 <details>
-<summary>🔥 <b>(Varian Khusus) Mode Red-Team Ekstrem — Otomatis Eskalasi Worker <code>Claude Opus 5.5 (High)</code> 1-Turn</b></summary>
+<summary>🔥 <b>(Varian Khusus) Mode Red-Team Ekstrem — Worker <code>Claude Opus 5.5 (Medium / High)</code> 1-Turn</b></summary>
 
 ```markdown
-[swarm](slashCommand;swarm) MODE RED-TEAM EKSTREM (COORDINATOR NEON/ARGON + WORKER CLAUDE OPUS 1-TURN).
+[swarm](slashCommand;swarm) MODE RED-TEAM EKSTREM (COORDINATOR NEON/CARBON + WORKER CLAUDE OPUS 1-TURN).
 
 Ide/Inovasi Saya: [Jelaskan ide/solusi yang ingin diuji secara brutal].
 
 PROTOKOL:
 1. Scout fakta kode & jalankan maks 1 one-liner probe empiris (`python -c "..."`) bila bergantung API/SDK eksternal, lalu rangkum < 60 baris English.
-2. Spawn 1 worker `Claude Opus 5.5 (High)` (fallback `Gemini 4 Hydrogen (XHigh)` / `Orchestrator (Argon)` bila kuota Claude <= 15% atau limit) untuk menjawab <= 35 baris English: 5 alasan gagal total, 3 pertanyaan pembunuh ide, & 1 counter-thesis super sederhana (stdlib/Ponytail). Langsung `swarm(action="kill")` setelah 1 respons!
-3. Terjemahkan kritik brutal ke Bahasa Indonesia, pandu `/grill-me` via `ask_question` tanpa menyentuh file `.py`, tulis Draf `.md`, dan cetak kotak prompt pengingat Revisi Draf & Tahap 2+3 Gabung (format raw).
+2. Spawn 1 worker `Claude Opus 5.5 (Medium)` (naik ke `Claude Opus 5.5 (High)` hanya bila arsitektur sangat kritis/sistemik; fallback `Gemini 4 Hydrogen (XHigh)` / `Gemini 4 Carbon (High)` bila kuota Claude <= 15% atau limit) untuk menjawab <= 35 baris English: 5 alasan gagal total, 3 pertanyaan pembunuh ide, & 1 counter-thesis super sederhana (stdlib/Ponytail). Langsung `swarm(action="kill")` setelah 1 respons!
+3. Terjemahkan kritik brutal ke Bahasa Indonesia, pandu [/grill-me](slashCommand;grill-me) via `ask_question` tanpa menyentuh file `.py`, tulis Draf `.md`, dan cetak kotak prompt pengingat Revisi Draf & Tahap 2+3 Gabung (format raw).
 ```
 </details>
 
@@ -170,7 +181,9 @@ MODIFIKASI TAMBAHAN (HAPUS BILA DRAF SUDAH 100% PAS):
 FASE A — KUNCI KONTRAK, SPEC, & TIKET ([/to-spec](slashCommand;to-spec) + [/to-tickets](slashCommand;to-tickets)):
 1. PRE-FLIGHT REALITY CHECK (COORDINATOR): Periksa signature fungsi, struktur data, & caller aktual (< 80 baris/baca) serta cek nomor 3-digit terakhir di [INDEX.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/INDEX.md#L1-1).
 2. TEMBAKAN OTAK #2 — VALIDASI KONTRAK (AUTO-KILL 1-TURN):
-   - Jika kuota Claude > 15%, spawn maks 1 worker `Claude Sonnet (Low)` (eskalasi `Medium` bila 3+ file lintas-modul). Jika kuota Claude <= 15% / limit (atau jika Coordinator saat ini sudah `Argon High` / `Orchestrator Argon` dan modifikasi <= 2 modul), validasi menggunakan `Gemini 4 Argon (High)` / `Orchestrator (Argon)` dengan `brief` Draf + signature aktual (< 60 baris English).
+   - Cek kuota via `swarm(action="models")`:
+     • Jika kuota Claude > 15%: spawn maks 1 worker `Claude Sonnet 5.5 (Low)` (naik ke `Medium` bila lintas 3+ modul).
+     • Jika kuota Claude <= 15% / limit: validasi via `Gemini 4 Carbon (High)` dengan `brief` Draf + signature aktual (< 60 baris English).
    - Minta output <= 35 baris English: daftar kontrak data/edge-case, zero-omission checklist (imports/callers), urutan DAG tiket, & one-liner smoke command tiap tiket.
    - WAJIB langsung `swarm(action="kill")` worker segera setelah 1 respons diterima!
 3. MATERIALISASI DOKUMEN (COORDINATOR — 0% CLAUDE):
@@ -178,12 +191,12 @@ FASE A — KUNCI KONTRAK, SPEC, & TIKET ([/to-spec](slashCommand;to-spec) + [/to
    - Buat [0XX_nama_fitur.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/specs/0XX_nama_fitur.md#L1-1), daftarkan ke [INDEX.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/INDEX.md#L1-1), dan pecah tiket berurutan ke [0XX_nama_fitur#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/tickets/0XX_nama_fitur#L1-1).
 
 FASE B — EKSEKUSI OTOMATIS PENUH ([/implement](slashCommand;implement) — 100% GEMINI):
-4. Langsung eksekusi SEMUA tiket (Tiket 1 -> Tiket N) tanpa berhenti meminta konfirmasi antar-tiket (spawn worker `Gemini 4 Argon (High)` / `Orchestrator (Argon)` bila Coordinator sedang di Neon dan ada tiket refactor > 250 baris / lintas 3+ modul).
+4. Langsung eksekusi SEMUA tiket (Tiket 1 -> Tiket N) tanpa berhenti meminta konfirmasi antar-tiket (spawn worker `Gemini 4 Carbon (Medium)` — atau `Carbon (High)` bila lintas 3+ modul — khusus tiket refactor > 250 baris bila diperlukan).
 5. Komentar & docstring wajib Bahasa Indonesia; jalankan **Triple-Gate Verification** setelah tiap tiket:
    - Gate 1 (Zero-Omission): Cocokkan semua import, parameter, return value, & caller terhadap checklist tiket.
    - Gate 2 (Syntax & Symbol): `python -m py_compile <file>` dan `python -m pyflakes <file>` (jika terpasang).
    - Gate 3 (Smoke Test): Jalankan one-liner smoke test (`python -c "..."` atau `pytest -q`) dengan edge-case (`None`/kosong).
-6. Jika mentok 2x pada error arsitektural fatal, spawn 1x worker `Claude Sonnet (Medium)` / `Opus (High)` (<= 35 baris English, auto-`kill`; fallback `Hydrogen XHigh` / `Argon High` bila Claude <= 15% / limit), lalu selesaikan.
+6. Jika mentok 2x pada error arsitektural fatal, spawn 1x worker `Claude Sonnet 5.5 (Medium)` / `Claude Opus 5.5 (Medium)` (naik `Opus High` hanya jika tetap buntu; <= 35 baris English, auto-`kill`; fallback `Gemini 4 Hydrogen (High/XHigh)` bila Claude <= 15% / limit), lalu selesaikan.
 7. Setelah SEMUA tiket lulus Triple-Gate, berikan **1 ringkasan final padat dalam Bahasa Indonesia**.
 ```
 
@@ -192,7 +205,7 @@ FASE B — EKSEKUSI OTOMATIS PENUH ([/implement](slashCommand;implement) — 100
 
 ```markdown
 SETUJU dengan draf di [nama_draf_spesifikasi.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/specs/nama_draf_spesifikasi.md#L1-1). Jalankan TAHAP 2 SAJA DULU ([/to-spec](slashCommand;to-spec) + [/to-tickets](slashCommand;to-tickets)) di [swarm](slashCommand;swarm) — BERHENTI SEBELUM KODING:
-1. Lakukan Pre-Flight Reality Check + Tembakan Otak #2 (1x worker `Claude Sonnet Low/Medium`, <= 35 baris English, auto-`kill`; fallback `Argon High` / `Orchestrator Argon` bila kuota Claude <= 15% atau limit).
+1. Lakukan Pre-Flight Reality Check + Tembakan Otak #2 (1x worker `Claude Sonnet 5.5 Low/Medium`, <= 35 baris English, auto-`kill`; fallback `Gemini 4 Carbon High` bila kuota Claude <= 15% atau limit).
 2. Buat [0XX_nama_fitur.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/specs/0XX_nama_fitur.md#L1-1), update [INDEX.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/INDEX.md#L1-1), dan tulis seluruh tiket di [0XX_nama_fitur#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/tickets/0XX_nama_fitur#L1-1) dengan kontrak data, daftar caller, & smoke command.
 3. JANGAN ubah file `.py` dulu! Tampilkan ringkasan daftar tiket + cetak kotak prompt pengingat siap-salin untuk mengeksekusi [/implement](slashCommand;implement) Tiket 1..N (format raw).
 ```
@@ -202,7 +215,7 @@ SETUJU dengan draf di [nama_draf_spesifikasi.md#L1-1](fileLineRange;file:///d%3A
 
 <a id="alur-pasca-implementasi-modifikasi--penambahan-fitur-lanjutan-hemat-token"></a>
 #### 🔹 Alur Pasca-Implementasi: Modifikasi & Fitur Lanjutan (1 Prompt Langsung di `/swarm`)
-*Gunakan jika fitur sudah selesai diimplementasikan namun Anda ingin menambah/mengubah perilaku. Jika modifikasi hanya 1–2 file dan sudah jelas, Coordinator (`Neon` / `Argon`) mengerjakannya langsung (**0% kuota Claude & 0 worker**):*
+*Gunakan jika fitur sudah selesai diimplementasikan namun Anda ingin menambah/mengubah perilaku. Jika modifikasi hanya 1–2 file dan sudah jelas, Coordinator (`Gemini 4 Neon Medium/High` atau `Carbon Medium`) mengerjakannya langsung (**0% kuota Claude & 0 worker**):*
 
 ```markdown
 [swarm](slashCommand;swarm) [/to-spec](slashCommand;to-spec) Perbarui [spec_terkait.md#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/specs/spec_terkait.md#L1-1), tambahkan tiket lanjutan ke [folder_tiket#L1-1](fileLineRange;file:///d%3A/path/proyek/docs/tickets/folder_tiket#L1-1), lalu langsung eksekusi [/implement](slashCommand;implement) sampai lulus Triple-Gate:
@@ -211,18 +224,18 @@ MODIFIKASI YANG DIINGINKAN:
 1. [Jelaskan perubahan / fitur tambahan secara spesifik]
 
 ATURAN:
-- Jika menyentuh 1-2 file jelas (Tier 1): Coordinator (`Neon` / `Argon`) kerjakan langsung sendiri (DILARANG spawn worker = 0% Claude).
-- Jika lintas 3+ modul / kompleks (Tier 2): spawn 1x worker `Claude Sonnet (Low)` untuk validasi kontrak (<= 35 baris English, auto-`kill`; fallback `Argon High` bila kuota Claude <= 15% / limit) sebelum Coordinator mengeksekusi kode.
+- Jika menyentuh 1-2 file jelas (Tier 1): Coordinator (`Neon` / `Carbon`) kerjakan langsung sendiri (DILARANG spawn worker = 0% Claude).
+- Jika lintas 3+ modul / kompleks (Tier 2): spawn 1x worker `Claude Sonnet 5.5 (Low)` (naik `Medium` bila arsitektur sensitif) untuk validasi kontrak (<= 35 baris English, auto-`kill`; fallback `Gemini 4 Carbon High` bila kuota Claude <= 15% / limit) sebelum Coordinator mengeksekusi kode.
 - Patuhi [/ponytail](slashCommand;ponytail), jalankan Triple-Gate (`Zero-Omission` + `py_compile`/`pyflakes` + smoke test), & laporkan 1 ringkasan akhir Bahasa Indonesia.
 ```
 
 ---
 
 <a id="13-tiga-prompt-spesialis-ringkas-di-luar-bikin-fitur-baru"></a>
-### 🛠️ 1.3 Tiga Prompt Spesialis Ringkas (Semua 1-Prompt Otomatis di `/swarm` — Dual-Orchestrator `Neon` / `Argon`)
+### 🛠️ 1.3 Tiga Prompt Spesialis Ringkas (Semua 1-Prompt Otomatis di `/swarm` — Hemat Effort `Low`–`XHigh`)
 
 #### 🐞 Kasus A: Mengatasi Error Run / Bug Saat Aplikasi Dijalankan (1-Prompt Otomatis 3-Tier)
-*Cukup tempel 1 prompt ini di Coordinator (`Gemini 4 Neon High` / `Orchestrator Neon` / `Orchestrator Argon`). Coordinator otomatis menentukan apakah cukup dibereskan sendiri (**0% Claude**) atau perlu memanggil 1x worker di ruang konteks bersih:*
+*Cukup tempel 1 prompt ini di Coordinator (**`Gemini 4 Neon Medium`** default harian, atau `Neon High` / `Carbon High`). Coordinator otomatis mengukur bukti empiris dulu lalu memutuskan Tier paling hemat:*
 
 ```markdown
 [swarm](slashCommand;swarm) [/diagnosing-bugs](slashCommand;diagnosing-bugs) Investigasi & perbaiki bug ini dengan Protokol Otomatis 3-Tier:
@@ -230,15 +243,16 @@ ATURAN:
 GEJALA / TRACEBACK / KELUHAN BUG:
 [PASTE PESAN ERROR / TRACEBACK / KELUHAN BUG DI SINI]
 
-PROTOKOL EKSEKUSI OTOMATIS (COORDINATOR NEON / ARGON):
+PROTOKOL EKSEKUSI OTOMATIS (COORDINATOR NEON / CARBON):
 1. SCOUT FAKTA (ANTI-POLUSI):
-   - Cari lokasi `file:line`, baca slice relevan (< 80 baris), & jalankan maks 1-2 probe CLI read-only.
+   - Cari lokasi `file:line`, baca slice relevan (< 80 baris), & jalankan maks 1-2 probe CLI read-only untuk bukti empiris (dilarang menebak!).
+   - Cek ringkas `docs/INDEX.md` (bila ada) & baca slice spec terkait di `docs/specs/` jika bug menyangkut perilaku/logika fitur agar perbaikan tidak melanggar kontrak desain lama.
    - DILARANG `read_file` pada file HTML/JSON/log/dump mentah (> 5 KB) — wajib ekstrak ringkas lewat 1-liner Python (`len`, `<title>`, <= 5 baris sampel).
-2. ESKALASI 3-TIER MANDIRI (ZERO INTERRUPTION & REM KUOTA):
-   - **Tier 1 (Bug 1-2 file jelas):** Langsung perbaiki & verifikasi sendiri oleh Coordinator (DILARANG spawn worker = 0% kuota Claude).
-   - **Tier 2 (Bug logika / multi-file):** Susun Fact Packet (< 60 baris English), spawn 1x worker `Claude Sonnet (Low)` -> minta `<= 35 baris` English (`[ROOT_CAUSE]`, `[CLI_CHECK]`, `[CODE_DIFF]` tanpa tulis ulang file utuh) -> langsung `swarm(action="kill")`.
-   - **Tier 3 (Bug buntu / ekstrem):** Otomatis eskalasi ke 1x worker `Claude Sonnet (Medium)` atau `Claude Opus (High)` (auto-`kill`).
-   - **Mode Hemat / Fallback Limit Claude (`<= 15%`):** Otomatis alihkan worker ke `Gemini 4 Hydrogen (High/XHigh)` atau `Gemini 4 Argon (High)` / `Orchestrator (Argon)` (atau MCP `openrouter:tanya_openrouter` bila perlu).
+2. ESKALASI 3-TIER MANDIRI (ZERO INTERRUPTION & DISIPLIN EFFORT):
+   - **Tier 1 (Bug 1-2 file jelas):** Langsung perbaiki (Red -> Green TDD) & verifikasi sendiri oleh Coordinator (DILARANG spawn worker = 0% kuota Claude).
+   - **Tier 2 (Bug logika / multi-file):** Susun Fact Packet (< 60 baris English), spawn 1x worker `Claude Sonnet 5.5 (Low)` (naik `Medium` bila lintas 3+ modul) -> minta `<= 35 baris` English (`[ROOT_CAUSE]`, `[CLI_CHECK]`, `[CODE_DIFF]` tanpa tulis ulang file utuh) -> langsung `swarm(action="kill")`.
+   - **Tier 3 (Bug buntu / ekstrem):** Otomatis eskalasi ke 1x worker `Claude Opus 5.5 (Medium)` (atau `Claude Opus 5.5 (High)` hanya bila tetap buntu) + auto-`kill`.
+   - **Mode Hemat / Fallback Limit Claude (`<= 15%`):** Otomatis alihkan worker ke `Gemini 4 Hydrogen (High)` (naik `XHigh` jika buntu ekstrem) atau `Gemini 4 Carbon (High)` (atau MCP `openrouter:tanya_openrouter` bila perlu).
 3. EKSEKUSI & VERIFIKASI (COORDINATOR):
    - Kembangkan diff menjadi kode utuh (komentar/docstring Indonesia, 0 import/caller terlewat).
    - Jalankan `python -m py_compile <file>`, `python -m pyflakes <file>` (jika terpasang), dan seluruh tes verifikasi CLI sampai lulus 100%.
@@ -250,25 +264,29 @@ PROTOKOL EKSEKUSI OTOMATIS (COORDINATOR NEON / ARGON):
 #### ✂️ Kasus B: Menyederhanakan Kode Ribet (`/ponytail`) & Hapus Fungsi Mati (*Dead Code*)
 ```markdown
 [swarm](slashCommand;swarm) [/code-review](slashCommand;code-review) Audit [file_target.py#L1-1](fileLineRange;file:///d%3A/path/proyek/src/file_target.py#L1-1) dengan aturan [/ponytail](slashCommand;ponytail) ultra & [/graphify](slashCommand;graphify):
-1. Coordinator (atau worker `Gemini Flash`) memindai seluruh fungsi mati (zero callers) dan kode bertele-tele di target, lalu meringkas temuan (< 60 baris English).
-2. Spawn 1x worker `Claude Sonnet (Low)` (fallback `Argon High` / `Orchestrator Argon` bila kuota Claude <= 15% atau limit) untuk menyusun tabel pemangkasan stdlib-first & smoke test checklist (`<= 35 baris` English) -> langsung `swarm(action="kill")`.
+1. Coordinator (atau worker `Gemini 4 Neon Low` bila banyak file) memindai seluruh fungsi mati (zero callers) dan kode bertele-tele di target, lalu meringkas temuan (< 60 baris English).
+2. Spawn 1x worker `Claude Sonnet 5.5 (Low)` (fallback `Gemini 4 Carbon (Medium / High)` bila kuota Claude <= 15% atau limit) untuk menyusun tabel pemangkasan stdlib-first & smoke test checklist (`<= 35 baris` English) -> langsung `swarm(action="kill")`.
 3. Tampilkan tabel temuan dalam Bahasa Indonesia untuk persetujuan saya — JANGAN hapus/ubah kode sebelum saya setujui. Begitu saya ketik "SETUJU", Coordinator langsung mengeksekusi pemangkasan & memverifikasi `py_compile`, `pyflakes`, serta smoke test.
 ```
 
 ---
 
 #### 🔬 Kasus C: Mode Otak-Tangan Ilmiah (Bug Misterius / *Race Condition* / SDK Eksternal — Loop Otomatis Hingga 4 Putaran)
-*Tidak perlu bolak-balik ganti dropdown antar putaran! Coordinator otomatis menjalankan siklus eksperimen ilmiah hingga tuntas (maks 4 putaran):*
+*Tidak perlu bolak-balik ganti dropdown antar putaran! Coordinator otomatis menjalankan siklus eksperimen ilmiah hingga tuntas (maks 4 putaran) dengan eskalasi effort bertahap:*
 
 ```markdown
-[swarm](slashCommand;swarm) [/diagnosing-bugs](slashCommand;diagnosing-bugs) MODE OTAK-TANGAN ILMIAH OTOMATIS (COORDINATOR NEON/ARGON + WORKER OTAK 1-TURN/PUTARAN).
+[swarm](slashCommand;swarm) [/diagnosing-bugs](slashCommand;diagnosing-bugs) MODE OTAK-TANGAN ILMIAH OTOMATIS (COORDINATOR NEON/CARBON + WORKER OTAK 1-TURN/PUTARAN).
 
 DESKRIPSI MASALAH MISTERIUS:
 [Jelaskan perilaku aneh, race condition, desinkronisasi, atau error SDK di sini]
 
 SIKLUS EKSPERIMEN ILMIAH OTOMATIS (MAKS 4 PUTARAN):
 1. Coordinator lakukan observasi awal + maks 1-2 probe reproduksi CLI (dilarang `read_file` dump > 5 KB) -> susun Evidence Packet (< 60 baris English).
-2. Spawn 1x worker Otak (Putaran 1: `Claude Sonnet Low`; Putaran 2+: eskalasi `Claude Sonnet Medium` / `Opus High`; Fallback otomatis bila kuota Claude <= 15% atau limit: `Gemini 4 Hydrogen XHigh` / `Argon High`, atau MCP `openrouter:tanya_openrouter`).
+2. Spawn 1x worker Otak bertahap sesuai putaran:
+   - Putaran 1: `Claude Sonnet 5.5 (Low)` (hemat & cepat untuk hipotesis awal).
+   - Putaran 2: `Claude Sonnet 5.5 (Medium)` (jika hipotesis #1 terbantahkan).
+   - Putaran 3-4: `Claude Opus 5.5 (Medium)` -> `Claude Opus 5.5 (High)` (hanya bila masih buntu).
+   - Fallback otomatis bila kuota Claude <= 15% atau limit: `Gemini 4 Hydrogen (High)` -> `Gemini 4 Hydrogen (XHigh)` (atau MCP `openrouter:tanya_openrouter`).
    - Minta worker menjawab <= 35 baris English: `[HYPOTHESES]` (#1/#2), `[CLI_EXPERIMENTS]` (1-2 perintah pembuktian definitif), & `[CODE_DIFF]` (diterapkan HANYA bila #1 terbukti).
    - WAJIB langsung `swarm(action="kill")` worker Otak setelah 1 respons!
 3. Coordinator eksekusi `[CLI_EXPERIMENTS]` di terminal:
@@ -289,15 +307,15 @@ ALUR: Kirim Evidence Packet padat (< 60 baris English) ke `tanya_openrouter` -> 
 ---
 
 <a id="14-tiga-golden-rules-anti-blunder"></a>
-### 🛡️ 1.4 Empat "Golden Rules" Anti-Blunder & Hemat Kuota 3-Pool
+### 🛡️ 1.4 Empat "Golden Rules" Anti-Blunder & Disiplin Hemat Effort (`Low`–`XHigh`)
 
 1. **Paham Dulu Baru Eksekusi**: Selalu mulai fitur baru dari **Tahap 1 (Brainstorming & `/grill-me`)** dengan rem pengaman aktif sampai Anda benar-benar sepakat pada Draf Spesifikasi `.md`.
 2. **Aturan Ambang 250 Baris (`/ponytail` vs Clean Architecture)**: Selama file masih **< 250 baris**, tulis kode sesingkat mungkin di file yang ada tanpa membuat class/file baru. Pemecahan file (`/modular-refactor` + *Facade Pattern*) baru dilakukan saat file menyentuh **250–300 baris**.
-3. **Disiplin `/swarm` Dual-Orchestrator & Proteksi 3 Pool Kuota**:
-   - Parkir dropdown harian di **`Gemini 4 Neon (High)` / `Orchestrator (Neon)`** (Pool 1 Harian), atau gunakan **`Orchestrator (Argon)` / `Gemini 4 Argon (High)`** (Pool 2 Mingguan) saat memimpin refactor berat / menghemat Claude. **Dilarang keras memarkir `Claude Opus` sebagai Coordinator dropdown!**
-   - Tugas Tier 1 (1–2 file jelas) wajib dibereskan langsung oleh Coordinator tanpa men-spawn worker (**0% Claude & 0 overhead worker**).
-   - Saat butuh worker Otak (Tembakan #1/#2 atau bug multi-file/buntu), kirim `brief` **English `< 60 baris`**, batasi jawaban **`<= 35 baris` English**, dan **langsung `swarm(action="kill")`** setelah 1 giliran (otomatis alihkan ke `Argon High` / `Orchestrator Argon` / `Hydrogen XHigh` bila kuota Claude `<= 15%` atau limit).
-4. **Anti-Sycophancy (Wajib Menantang Ide / Devil's Advocate)**: AI dilarang menjadi *cheerleader* atau *yes-man* yang langsung memuji ide baru. Dalam perencanaan fitur (Tahap 1), AI wajib menguji asumsi, menunjukkan potensi cacat fatal, risiko *over-engineering*, dan blindspot sebelum menyepakati spesifikasi.
+3. **Disiplin Effort (`Low` → `Medium` → `High` → `XHigh`) & Proteksi Pool Kuota**:
+   - **Parkir harian default di `Gemini 4 Neon (Medium)`** (bukan `High` terus-menerus!) agar kuota Pool Gemini 2x–3x lebih awet; naik ke `Neon High` / `Orchestrator (Gemini 4 Neon High)` atau `Carbon High` hanya untuk desain/fitur besar. **Dilarang keras memarkir `Claude Opus` atau `Hydrogen XHigh` sebagai dropdown harian!**
+   - Tugas Tier 1 (1–2 file jelas) wajib dibereskan langsung oleh Coordinator tanpa men-spawn worker (**0% kuota Claude & 0 overhead worker**).
+   - Saat butuh worker Otak (Tembakan #1/#2 atau bug multi-file/buntu), mulai dari effort terkecil yang cukup (`Sonnet Low` ➔ `Sonnet Medium` ➔ `Opus Medium` ➔ `Opus High`), kirim `brief` **English `< 60 baris`**, batasi jawaban **`<= 35 baris` English**, dan **langsung `swarm(action="kill")`** setelah 1 giliran (fallback otomatis ke `Gemini 4 Carbon High` / `Gemini 4 Hydrogen High/XHigh` bila kuota Claude `<= 15%` atau limit).
+4. **Anti-Sycophancy & Pembuktian Empiris**: AI dilarang menjadi *cheerleader* atau *yes-man*, dan dilarang menebak akar bug. Dalam Tahap 1, AI wajib menguji asumsi serta mengungkap cacat fatal & risiko *over-engineering*; dalam debugging, AI wajib menjalankan probe CLI read-only dan tes reproduksi gagal (*Red*) sebelum menyentuh kode produksi.
 
 ---
 
