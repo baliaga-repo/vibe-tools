@@ -9,6 +9,7 @@
 - **15–19**: NLE MediaPool vs Timeline Subtitle Track, Stale Audio Cache & Force Re-Export, Speaker Tag Normalization & SRT Millisecond Arithmetic, 3-Barrier Bracket Token Isolation, Per-Turn Biometric Refinement & Cloud `num_speakers`
 - **20–24**: Relative Path & `mkdir(parents=True)`, Qt Signal Cascade (`QSignalBlocker`) & Explicit Apply Gate, Local vs Cloud Word-Level Timestamps, Keyless Media Scraper & `Download-Then-Play` Qt6 Preview, SSR/RSC Pagination & Virtualized `QMovie` Grid
 - **25–28**: NLE `Pan`/`Tilt` Scale & Proxy Calibration, Tiered Entity Priority & Cache Hash Isolation, Qt `setCellWidget` Padding & `&` Mnemonic Escape, 24-bit PCM (`sampwidth=3`) Decoding & Unique Unknown Speaker Ordinals
+- **29–33**: Windows UTF-8 Sidecars (`cp1252`), NLE Fusion Templates, Tauri/Rust Async `Drop` Guard & Clipboard Relay, NLE Audio-Only Render, Python Inline JS `SyntaxError` & Webview Sandbox Modals
 
 ***
 
@@ -101,8 +102,7 @@
 28. **24-bit PCM (`sampwidth=3`) Silent Corruption & Unknown Speaker Cluster Collapse**:
     - Explicitly decode `sampwidth in (2, 3, 4)` (including 24-bit sign-extension to 32-bit) and resample to `target_sr=16000` before voiceprint scoring.
     - Preserve unique ordinal labels per unknown cluster (`@Speaker_1`, `@Speaker_2`, ...) instead of collapsing all into `@Speaker_2`, and restrict host lock to registered voiceprint members only.
-
-## Patterns 29–32: Windows UTF-8 Sidecars, NLE Fusion Templates, Async Drop Guards, & Audio Render
+## Patterns 29–33: Windows UTF-8 Sidecars, NLE Fusion Templates, Async Drop Guards, Audio Render, & Webview JS
 
 29. **Windows Subprocess JSON-RPC `cp1252` Crash (`UnicodeEncodeError`)**:
     - On Windows pipes, Python defaults to `cp1252` (`charmap`), crashing `sys.stdout.write(json.dumps(..., ensure_ascii=False))` on CJK/emoji payloads.
@@ -115,3 +115,6 @@
     - For 2-step semi-auto browser flows, Step 1 MUST only stage assets, copy Batch 1, and open the browser (zero destructive mutations); Step 2 polls `GetClipboardSequenceNumber` (ignoring own prompt prefixes), auto-copies subsequent batches into the same chat, and executes mutations only after the final batch is captured.
 32. **NLE Audio-Only Render Preset & Glob Resolution**:
     - Before rendering timeline audio to WAV, clear stale queue jobs (`DeleteAllRenderJobs()`), prefer `LoadRenderPreset("Audio Only")` (fallback iterating `("Wave", "wav", "WAV")` with `GetRenderCodecs`), try 3-way `StartRendering` signatures, raise RPC timeout (`>= 300s`), and resolve output via `glob("<base>*.wav")` since NLEs often append frame suffixes.
+33. **Python Inline JS `SyntaxError` & Webview Sandbox Modal Blocking**:
+    - Writing inline `<script>` inside standard Python triple-quoted strings (`"""..."""`) turns `\n` into literal newlines inside JS strings, killing the entire script block; always use Python raw strings (`r"""..."""`) and validate rendered JS with `node --check`.
+    - Sandboxed `<iframe>` webviews / IDE Simple Browsers block `window.confirm()` (returning `false`) and ignore `window.alert()`; use inline DOM dialogs/toasts and check `if (document.readyState === 'loading')` before registering `DOMContentLoaded`.

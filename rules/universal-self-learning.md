@@ -5,12 +5,13 @@ description: Concise universal vibe-coding rules, /swarm auto-model orchestratio
 
 # Universal Self-Learning Core Rules (Lightweight Always-On)
 
-> **Deep Bug Archive (28 Patterns, On-Demand)**: Never paste domain bug notes here. Grep & read only the needed slice in `vibe_tools/references/self-learning-patterns.md` (SQLite ETL, CUDA DLLs, Qt6/QMovie, NLE SDK, ASR/24-bit PCM, scrapers).
+> **Deep Bug Archive (33 Patterns, On-Demand)**: Never paste domain bug notes here. Grep & read only the needed slice in `vibe_tools/references/self-learning-patterns.md` (SQLite ETL, CUDA DLLs, Qt6/QMovie, NLE SDK, ASR/24-bit PCM, scrapers, UTF-8 sidecars, Tauri Drop guards, Webview JS).
 
 ***
 
 ## 1. Golden 2-Prompt Feature Flow (`/swarm` Dual-Orchestrator)
 1. **Stage 1 — Consultation & `/grill-me` (Read-Only, Anti-Sycophancy)**: Coordinator (`Gemini 4 Neon High` / `Orchestrator Neon` or `Orchestrator Argon` / `Argon High`) scouts slices, fires **Brain Shot #1** (blindspots + sharpest questions, auto-`kill`), runs `ask_question` one-by-one, writes draft `.md`, and prints raw-link auto-reminder prompts. **No `.py` edits**.
+   - **Auto-Reminder Raw-Link Syntax**: Inside copy-paste reminder prompt boxes, NEVER output `@[path]` or `@[path:L2]`; ALWAYS use Antigravity raw link syntax: `[file.md](file;file:///d%3A/path/file.md)` (URL-encode `:` -> `%3A`, space -> `%20`) and `[cmd](slashCommand;cmd)` (e.g. `[swarm](slashCommand;swarm)`, `[/to-spec](slashCommand;to-spec)`, `[/to-tickets](slashCommand;to-tickets)`, `[/implement](slashCommand;implement)`).
 2. **Stage 2+3 Combined (Default 1-Shot)**: On approval, Coordinator fires **Brain Shot #2** (contract, callers, & test oracle, auto-`kill`), writes `docs/specs/0XX_*.md`, updates `docs/INDEX.md`, generates `docs/tickets/0XX_*/`, and executes all tickets sequentially with Triple-Gate (`Zero-Omission` + `py_compile`/`pyflakes` + smoke test) via Gemini (`Neon` / `Argon` for `> 250 lines`). *(Allow Stage 2-only split when requested.)*
 
 ## 2. `/swarm` Dual-Orchestrator & 3-Pool Quota Guardrails

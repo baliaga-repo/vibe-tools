@@ -12,6 +12,7 @@ import argparse
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from typing import List, Optional, Tuple
 
 # Memastikan output terminal Windows menggunakan encoding UTF-8
 if sys.platform.startswith("win"):
@@ -32,6 +33,10 @@ POLA_RAHASIA = [
     (re.compile(r"AIzaSy[0-9a-zA-Z_-]{30,}"), "Google API Key"),
 ]
 NAMA_FILE_BERBAHAYA = (".env", "openrouter_api_key.txt", "id_rsa", "id_ed25519", "credentials.json", "secret.json")
+POLA_PENANDA_KONFLIK = re.compile(
+    r"^<{7} .*\r?\n[\s\S]*?^={7}\r?\n[\s\S]*?^>{7} ",
+    re.MULTILINE,
+)
 
 
 def cetak_garis(karakter: str = "=", panjang: int = 60) -> None:
@@ -39,9 +44,8 @@ def cetak_garis(karakter: str = "=", panjang: int = 60) -> None:
     print(karakter * panjang)
 
 
-def siapkan_lingkungan_git(repo_dir: Path) -> dict:
-    """Menyiapkan env GIT jika target submodule (.git bertipe file) untuk mencegah error chdir."""
-    env = os.environ.copy()
+def dapatkan_git_dir(repo_dir: Path = REPO_DIR) -> Path:
+    """Mengembalikan lokasi folder .git (mendukung submodule bertipe file gitdir)."""
     git_item = repo_dir / ".git"
     if git_item.is_file():
         try:
@@ -49,9 +53,19 @@ def siapkan_lingkungan_git(repo_dir: Path) -> dict:
             if k.startswith("gitdir:"):
                 g_path = (repo_dir / k.split(":", 1)[1].strip()).resolve()
                 if g_path.exists():
-                    env["GIT_DIR"], env["GIT_WORK_TREE"] = str(g_path), str(repo_dir.resolve())
+                    return g_path
         except Exception:
             pass
+    return git_item
+
+
+def siapkan_lingkungan_git(repo_dir: Path) -> dict:
+    """Menyiapkan env GIT jika target submodule (.git bertipe file) untuk mencegah error chdir."""
+    env = os.environ.copy()
+    if (repo_dir / ".git").is_file():
+        g_path = dapatkan_git_dir(repo_dir)
+        if g_path.exists():
+            env["GIT_DIR"], env["GIT_WORK_TREE"] = str(g_path), str(repo_dir.resolve())
     return env
 
 
@@ -76,16 +90,9 @@ def jalankan_perintah(perintah, repo_dir: Path = REPO_DIR, tangkap_output: bool 
 def bersihkan_desktop_ini(repo_dir: Path = REPO_DIR) -> int:
     """Membersihkan berkas desktop.ini dari repo dan folder .git."""
     total, targets = 0, [repo_dir]
-    git_item = repo_dir / ".git"
-    if git_item.is_dir():
-        targets.append(git_item)
-    elif git_item.is_file():
-        try:
-            k = git_item.read_text(encoding="utf-8").strip()
-            if k.startswith("gitdir:"):
-                targets.append((repo_dir / k.split(":", 1)[1].strip()).resolve())
-        except Exception:
-            pass
+    git_dir = dapatkan_git_dir(repo_dir)
+    if git_dir.is_dir():
+        targets.append(git_dir)
 
     for t in targets:
         try:
@@ -114,14 +121,7 @@ def dapatkan_branch_aktif(repo_dir: Path = REPO_DIR) -> str:
         return out
 
     # 1. Cek apakah sedang proses rebase (ambil branch asli dari file head-name)
-    git_dir = repo_dir / ".git"
-    if git_dir.is_file():
-        try:
-            k = git_dir.read_text(encoding="utf-8").strip()
-            if k.startswith("gitdir:"):
-                git_dir = (repo_dir / k.split(":", 1)[1].strip()).resolve()
-        except Exception:
-            pass
+    git_dir = dapatkan_git_dir(repo_dir)
     for r_dir in ("rebase-merge", "rebase-apply"):
         head_file = git_dir / r_dir / "head-name"
         if head_file.exists():
@@ -189,6 +189,74 @@ def cek_unpushed_commits(branch: str, repo_dir: Path = REPO_DIR):
     return out.splitlines() if kode == 0 and out else []
 
 
+def cek_status_bentrok(repo_dir: Path = REPO_DIR) -> Tuple[Optional[str], List[str]]:
+    """Mendeteksi status operasi Git yang terhenti akibat konflik serta daftar berkas unmerged."""
+    git_dir = dapatkan_git_dir(repo_dir)
+    status_ops: Optional[str] = None
+    if (git_dir / "rebase-merge").exists() or (git_dir / "rebase-apply").exists():
+        status_ops = "REBASE"
+    elif (git_dir / "MERGE_HEAD").exists():
+        status_ops = "MERGE"
+    elif (git_dir / "CHERRY_PICK_HEAD").exists():
+        status_ops = "CHERRY-PICK"
+
+    kode, out, _ = jalankan_perintah("git diff --name-only --diff-filter=U", repo_dir=repo_dir)
+    file_bentrok = [b.strip() for b in out.splitlines() if b.strip()] if (kode == 0 and out) else []
+    return status_ops, file_bentrok
+
+
+def cek_penanda_konflik(daftar_perubahan, repo_dir: Path = REPO_DIR) -> List[str]:
+    """Memindai berkas berubah untuk memastikan tidak ada penanda konflik Git yang tertinggal."""
+    berkas_bermasalah: List[str] = []
+    for _, pf in daftar_perubahan:
+        rel = pf.split(" -> ")[-1].strip() if " -> " in pf else pf
+        p = repo_dir / rel
+        if p.is_file() and p.stat().st_size <= 1024 * 1024:
+            try:
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+                if POLA_PENANDA_KONFLIK.search(txt):
+                    berkas_bermasalah.append(rel)
+            except Exception:
+                pass
+    return berkas_bermasalah
+
+
+def tampilkan_peringatan_bentrok(
+    status_ops: Optional[str],
+    file_bentrok: List[str],
+    konteks: str = "pra-push",
+) -> None:
+    """Menampilkan peringatan terstruktur dan langkah pemulihan saat konflik Git terdeteksi."""
+    cetak_garis("!")
+    if konteks == "penanda-konflik":
+        print("   [BENTROK TERDETEKSI] PENANDA KONFLIK GIT MASIH TERTINGGAL!")
+    elif konteks == "rebase":
+        print("   [BENTROK SAAT SINKRONISASI] GIT PULL --REBASE TERHENTI KARENA KONFLIK!")
+    else:
+        print(f"   [BENTROK TERDETEKSI] OPERASI GIT ({status_ops or 'KONFLIK'}) BELUM SELESAI!")
+    cetak_garis("-")
+    print("Proses dibatalkan agar kode bermasalah/konflik tidak ikut ter-commit atau ter-push.")
+    if file_bentrok:
+        print(f"\nBerkas terdampak ({len(file_bentrok)} berkas):")
+        for f in file_bentrok:
+            print(f"  [X] {f}")
+    print("\nLangkah pemulihan yang disarankan:")
+    if status_ops == "REBASE":
+        print("  1. Selesaikan bentrok dan hapus penanda <<<<<<< / ======= / >>>>>>> di berkas terkait.")
+        print("  2. Tandai selesai: git -C vibe_tools add <berkas>")
+        print("  3. Lanjutkan rebase: git -C vibe_tools rebase --continue")
+        print("  • Atau batalkan rebase: git -C vibe_tools rebase --abort")
+    elif status_ops == "MERGE":
+        print("  1. Selesaikan bentrok dan hapus penanda konflik lalu commit hasil merge.")
+        print("  • Atau batalkan merge: git -C vibe_tools merge --abort")
+    elif status_ops == "CHERRY-PICK":
+        print("  1. Selesaikan bentrok lalu jalankan: git -C vibe_tools cherry-pick --continue")
+        print("  • Atau batalkan cherry-pick: git -C vibe_tools cherry-pick --abort")
+    else:
+        print("  • Bersihkan seluruh blok <<<<<<< / ======= / >>>>>>> di berkas di atas sebelum mengulang push.")
+    cetak_garis("!")
+
+
 def tampilkan_ringkasan(branch: str, remote_url: str, perubahan, unpushed) -> bool:
     """Menampilkan ringkasan status repositori vibe_tools."""
     cetak_garis("=")
@@ -225,6 +293,11 @@ def tanya_konfirmasi(pertanyaan: str, default_ya: bool = True) -> bool:
 def proses_git_push(pesan_commit: str = None, auto_confirm: bool = True, lakukan_pull: bool = True) -> bool:
     """Alur eksekusi git add, commit, pull rebase, dan push untuk vibe_tools."""
     cek_prasyarat()
+    status_ops, file_bentrok = cek_status_bentrok()
+    if status_ops or file_bentrok:
+        tampilkan_peringatan_bentrok(status_ops, file_bentrok, "pra-push")
+        return False
+
     branch, remote_url = dapatkan_branch_aktif(), dapatkan_remote_info()
     if not remote_url:
         print("[PERINGATAN] Remote 'origin' belum terpasang."); return False
@@ -249,6 +322,11 @@ def proses_git_push(pesan_commit: str = None, auto_confirm: bool = True, lakukan
             print(f"  [X] {pf} ({lbl}: {inf})")
         cetak_garis("!"); return False
 
+    file_penanda = cek_penanda_konflik(perubahan)
+    if file_penanda:
+        tampilkan_peringatan_bentrok(None, file_penanda, "penanda-konflik")
+        return False
+
     if perubahan:
         waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         pesan_default = f"Pembaruan modul vibe_tools: {waktu}"
@@ -266,11 +344,25 @@ def proses_git_push(pesan_commit: str = None, auto_confirm: bool = True, lakukan
             print(f"[GAGAL] git commit: {err or out}"); return False
 
     if lakukan_pull:
+        bersihkan_desktop_ini()
         print(f"\n[*] Sinkronisasi remote: git pull --rebase origin {branch}")
-        jalankan_perintah(f"git pull --rebase origin {branch}")
+        kode_pull, out_pull, err_pull = jalankan_perintah(f"git pull --rebase origin {branch}")
+        if kode_pull != 0:
+            status_ops, file_bentrok = cek_status_bentrok()
+            gabung = f"{out_pull}\n{err_pull}".lower()
+            if status_ops or file_bentrok or "conflict" in gabung or "could not apply" in gabung:
+                tampilkan_peringatan_bentrok(status_ops or "REBASE", file_bentrok, "rebase")
+            else:
+                print(f"\n[GAGAL] Sinkronisasi remote gagal (push dibatalkan):\n{err_pull or out_pull}")
+            return False
 
     if not auto_confirm and not tanya_konfirmasi(f"\nKirim commit vibe_tools ke GitHub branch '{branch}'?", default_ya=True):
         print("[BATAL] Push dibatalkan."); return True
+
+    status_ops, file_bentrok = cek_status_bentrok()
+    if status_ops or file_bentrok:
+        tampilkan_peringatan_bentrok(status_ops, file_bentrok, "rebase")
+        return False
 
     # Deteksi apakah saat ini detached HEAD agar push refspec tepat sasaran
     kode, cur_b, _ = jalankan_perintah("git branch --show-current")
@@ -303,6 +395,9 @@ def main():
         cek_prasyarat()
         b = dapatkan_branch_aktif()
         tampilkan_ringkasan(b, dapatkan_remote_info(), dapatkan_daftar_perubahan(), cek_unpushed_commits(b))
+        status_ops, file_bentrok = cek_status_bentrok()
+        if status_ops or file_bentrok:
+            tampilkan_peringatan_bentrok(status_ops, file_bentrok, "pra-push")
         return
 
     if not proses_git_push(args.message, not args.interactive, not args.no_pull):
