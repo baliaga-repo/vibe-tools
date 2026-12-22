@@ -137,7 +137,10 @@ def dapatkan_branch_aktif(repo_dir: Path = REPO_DIR) -> str:
 
 
 def dapatkan_remote_info(nama_remote: str = "origin", repo_dir: Path = REPO_DIR) -> str:
-    """Mengambil URL remote origin."""
+    """
+[ID]: Mengambil URL remote origin.
+[EN]: Get the remote origin URL.
+"""
     kode, out, _ = jalankan_perintah(f"git remote get-url {nama_remote}", repo_dir=repo_dir)
     return re.sub(r"://[^@]+@", "://***@", out) if kode == 0 and out else ""
 
@@ -382,7 +385,10 @@ def proses_git_push(pesan_commit: str = None, auto_confirm: bool = True, lakukan
 
 
 def main():
-    """Fungsi utama CLI."""
+    """
+[ID]: Fungsi utama CLI.
+[EN]: Main CLI function.
+"""
     parser = argparse.ArgumentParser(description="Otomasi Git commit & push khusus modul vibe_tools.")
     parser.add_argument("-m", "--message", type=str, default=None, help="Pesan commit kustom.")
     parser.add_argument("-i", "--interactive", action="store_true", help="Mode konfirmasi manual.")
