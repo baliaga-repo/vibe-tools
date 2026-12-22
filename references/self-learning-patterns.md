@@ -101,3 +101,17 @@
 28. **24-bit PCM (`sampwidth=3`) Silent Corruption & Unknown Speaker Cluster Collapse**:
     - Explicitly decode `sampwidth in (2, 3, 4)` (including 24-bit sign-extension to 32-bit) and resample to `target_sr=16000` before voiceprint scoring.
     - Preserve unique ordinal labels per unknown cluster (`@Speaker_1`, `@Speaker_2`, ...) instead of collapsing all into `@Speaker_2`, and restrict host lock to registered voiceprint members only.
+
+## Patterns 29–32: Windows UTF-8 Sidecars, NLE Fusion Templates, Async Drop Guards, & Audio Render
+
+29. **Windows Subprocess JSON-RPC `cp1252` Crash (`UnicodeEncodeError`)**:
+    - On Windows pipes, Python defaults to `cp1252` (`charmap`), crashing `sys.stdout.write(json.dumps(..., ensure_ascii=False))` on CJK/emoji payloads.
+    - Always spawn Python sidecars with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`, reconfigure `stdin`/`stdout`/`stderr` to UTF-8 on startup, and write JSON lines as raw UTF-8 bytes via `sys.stdout.buffer.write(line.encode("utf-8"))`.
+30. **NLE Fusion Template Placement, Dynamic Node Probing, & Media Pre-Import**:
+    - Never use `InsertFusionTitleIntoTimeline("Text+")` for timestamped cues (it ignores `recordFrame` and appends sequentially); always resolve the Media Pool template clip and place via `media_pool.AppendToTimeline([{"mediaPoolItem", "trackIndex", "recordFrame", "startFrame", "endFrame"}])`.
+    - Pre-import dependent media assets into a dedicated sub-bin *before* the timeline loop (restoring root folder afterwards), probe Fusion tool names flexibly (`MediaIn1` -> `MediaIn1_1` -> `GetToolList(False, "MediaIn")`), and skip missing media cleanly instead of polluting timelines with fallback markers.
+31. **Tauri/Rust Async Job `Drop` Guard & 2-Step Clipboard Relay**:
+    - Never rely on manual `running.store(false)` at function end; wrap every async job in an RAII `Drop` guard that resets `AtomicBool`, emits `job://active` (`0`), and emits a terminal progress event on every `Err`/`?` early exit.
+    - For 2-step semi-auto browser flows, Step 1 MUST only stage assets, copy Batch 1, and open the browser (zero destructive mutations); Step 2 polls `GetClipboardSequenceNumber` (ignoring own prompt prefixes), auto-copies subsequent batches into the same chat, and executes mutations only after the final batch is captured.
+32. **NLE Audio-Only Render Preset & Glob Resolution**:
+    - Before rendering timeline audio to WAV, clear stale queue jobs (`DeleteAllRenderJobs()`), prefer `LoadRenderPreset("Audio Only")` (fallback iterating `("Wave", "wav", "WAV")` with `GetRenderCodecs`), try 3-way `StartRendering` signatures, raise RPC timeout (`>= 300s`), and resolve output via `glob("<base>*.wav")` since NLEs often append frame suffixes.
