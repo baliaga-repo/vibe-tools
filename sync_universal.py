@@ -10,6 +10,7 @@ using Windows NTFS Junction (mklink /J), so ALL projects on this machine immedia
 inherit all skills & rules universally with zero copy-pasting.
 """
 
+import json
 import os
 import re
 import shutil
@@ -28,9 +29,13 @@ VIBE_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 GLOBAL_CONFIG_DIR = os.path.expanduser(r"~\.gemini\config")
 GLOBAL_SKILLS_DIR = os.path.join(GLOBAL_CONFIG_DIR, "skills")
 GLOBAL_RULES_DIR = os.path.join(GLOBAL_CONFIG_DIR, "rules")
+GLOBAL_HOOKS_DIR = os.path.join(GLOBAL_CONFIG_DIR, "agy_hooks")
+GLOBAL_HOOKS_JSON = os.path.join(GLOBAL_CONFIG_DIR, "hooks.json")
 
 LOCAL_SKILLS_DIR = os.path.join(VIBE_TOOLS_DIR, "skills")
 LOCAL_RULES_DIR = os.path.join(VIBE_TOOLS_DIR, "rules")
+LOCAL_HOOKS_DIR = os.path.join(VIBE_TOOLS_DIR, "agy_hooks")
+LOCAL_HOOKS_JSON = os.path.join(LOCAL_HOOKS_DIR, "hooks.json")
 
 
 def is_junction_or_symlink(path: str) -> bool:
@@ -182,6 +187,46 @@ def sinkronkan_memori_hermes() -> bool:
         return False
 
 
+def sinkronkan_hooks_antigravity() -> bool:
+    """
+    [ID]: Menghubungkan folder `agy_hooks/` via NTFS Junction dan menggabungkan
+    definisi hook dari `vibe_tools/agy_hooks/hooks.json` ke `~/.gemini/config/hooks.json`
+    tanpa menimpa hook kustom milik pengguna yang sudah ada.
+    """
+    if not os.path.isdir(LOCAL_HOOKS_DIR) or not os.path.isfile(LOCAL_HOOKS_JSON):
+        return True
+
+    ok_dir = buat_junction(LOCAL_HOOKS_DIR, GLOBAL_HOOKS_DIR, "Antigravity Hooks")
+    if not ok_dir:
+        return False
+
+    try:
+        with open(LOCAL_HOOKS_JSON, "r", encoding="utf-8") as f:
+            vibe_hooks = json.load(f)
+
+        existing_hooks: dict = {}
+        if os.path.isfile(GLOBAL_HOOKS_JSON):
+            try:
+                with open(GLOBAL_HOOKS_JSON, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                    if isinstance(loaded, dict):
+                        existing_hooks = loaded
+            except Exception:
+                existing_hooks = {}
+
+        existing_hooks.update(vibe_hooks)
+        os.makedirs(GLOBAL_CONFIG_DIR, exist_ok=True)
+        with open(GLOBAL_HOOKS_JSON, "w", encoding="utf-8") as f:
+            json.dump(existing_hooks, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+
+        print(f"[OK] Antigravity hooks.json disinkronkan: {GLOBAL_HOOKS_JSON}")
+        return True
+    except Exception as e:
+        print(f"[WARN] Gagal menyinkronkan hooks.json: {e}")
+        return False
+
+
 def sinkronisasi_universal():
     """[ID]: Titik masuk utama sinkronisasi ekosistem universal."""
     print("=" * 70)
@@ -200,11 +245,14 @@ def sinkronisasi_universal():
     # 2. Hubungkan Rules
     ok_rules = buat_junction(LOCAL_RULES_DIR, GLOBAL_RULES_DIR, "Rules")
 
-    # 3. Sinkronkan Memori Jangka Panjang Hermes Agent (~/.hermes/memories/MEMORY.md)
+    # 3. Hubungkan Antigravity Lifecycle Hooks (agy_hooks/ + hooks.json)
+    ok_hooks = sinkronkan_hooks_antigravity()
+
+    # 4. Sinkronkan Memori Jangka Panjang Hermes Agent (~/.hermes/memories/MEMORY.md)
     sinkronkan_memori_hermes()
 
     print("-" * 70)
-    if ok_skills and ok_rules:
+    if ok_skills and ok_rules and ok_hooks:
         print("✅ Seluruh Skills & Rules berhasil terhubung secara UNIVERSAL!")
         print("\nDaftar Skill Aktif:")
         if os.path.exists(LOCAL_SKILLS_DIR):

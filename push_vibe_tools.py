@@ -14,6 +14,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from audit_vibe_security import audit_daftar_berkas, cetak_laporan_audit
+
 # Memastikan output terminal Windows menggunakan encoding UTF-8
 if sys.platform.startswith("win"):
     try:
@@ -167,23 +169,12 @@ def cek_file_berukuran_besar(daftar_perubahan, repo_dir: Path = REPO_DIR):
 
 
 def cek_kebocoran_rahasia(daftar_perubahan, repo_dir: Path = REPO_DIR):
-    """Mendeteksi berkas rahasia atau token API yang tidak sengaja ter-stage."""
-    temuan = []
-    for _, pf in daftar_perubahan:
-        p = repo_dir / (pf.split(" -> ")[-1].strip() if " -> " in pf else pf)
-        nb = p.name.lower()
-        if nb in NAMA_FILE_BERBAHAYA or nb.startswith(".env."):
-            temuan.append((pf, "Kredensial Sensitif", p.name)); continue
-        if p.is_file() and p.stat().st_size <= 1024 * 1024:
-            try:
-                txt = p.read_text(encoding="utf-8", errors="ignore")
-                for reg, lbl in POLA_RAHASIA:
-                    for c in reg.findall(txt):
-                        if not any(k in c.lower() for k in ("xxxx", "tempel", "placeholder", "...")):
-                            temuan.append((pf, f"Token {lbl}", c[:10] + "..." + c[-4:]))
-            except Exception:
-                pass
-    return temuan
+    """Mendelegasikan audit keamanan (secret, file sensitif, JSON, YAML, path lokal) ke audit_vibe_security."""
+    daftar_path = [
+        repo_dir / (pf.split(" -> ")[-1].strip() if " -> " in pf else pf)
+        for _, pf in daftar_perubahan
+    ]
+    return audit_daftar_berkas(daftar_path, repo_dir)
 
 
 def cek_unpushed_commits(branch: str, repo_dir: Path = REPO_DIR):
@@ -317,13 +308,11 @@ def proses_git_push(pesan_commit: str = None, auto_confirm: bool = True, lakukan
             if uk >= BATAS_UKURAN_MAKSIMAL_MB:
                 print("    ^ DIBLOKIR: File >100MB dilarang oleh GitHub."); return False
 
-    kebocoran = cek_kebocoran_rahasia(perubahan)
-    if kebocoran:
-        cetak_garis("!")
-        print("   [BAHAYA KEAMANAN] TERDETEKSI KREDENSIAL / API KEY RAHASIA!")
-        for pf, lbl, inf in kebocoran:
-            print(f"  [X] {pf} ({lbl}: {inf})")
-        cetak_garis("!"); return False
+    temuan_audit = cek_kebocoran_rahasia(perubahan)
+    if temuan_audit:
+        cetak_laporan_audit(temuan_audit)
+        if any(t.tingkat == "BLOCK" for t in temuan_audit):
+            return False
 
     file_penanda = cek_penanda_konflik(perubahan)
     if file_penanda:

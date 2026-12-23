@@ -26,4 +26,11 @@ Perform a strict three-axis code review on recent modifications and pull request
 - **Premature Abstraction**: Were unnecessary classes, wrappers, or new files created for small utilities while the target file is under 250 lines?
 - **Unneeded Dependencies**: Were external libraries added when native capabilities or existing packages suffice?
 
+## Verification Loop Check
+Confirm all four gates before approving:
+1. `py_compile` + `pyflakes` pass with zero syntax errors or undefined names.
+2. Targeted unit tests / smoke checks pass without weakened assertions.
+3. `git diff --stat` and `git status -s` contain only in-scope files (no stray temp files, debug prints, or leaked secrets).
+4. Modified `.py` files remain `< 300 lines`.
+
 Output review findings grouped by: `[CRITICAL / BLOCKING]`, `[WARNING]`, and `[SUGGESTION]`.

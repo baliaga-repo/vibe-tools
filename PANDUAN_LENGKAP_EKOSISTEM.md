@@ -21,8 +21,7 @@ Dokumentasi komprehensif yang mengkonsolidasikan seluruh tutorial, panduan, dan 
 5. [Hermes Agent x Antigravity IDE x Aider CLI & Self-Learning Universal](#5-hermes-agent-x-antigravity-ide-x-aider-cli--self-learning-universal)
    * 5.1 [Sinergi 3 Alat: Antigravity, Aider CLI, & Hermes Agent](#51-sinergi-3-alat-antigravity-aider-cli--hermes-agent)
    * 5.2 [Metode Pemasangan Cepat Mandiri (1 Menit)](#52-metode-pemasangan-cepat-mandiri-1-menit)
-   * 5.3 [Pemasangan Manual Langkah Demi Langkah](#53-pemasangan-manual-langkah-demi-langkah)
-   * 5.4 [🧠 Self-Learning Universal Lintas-Proyek](#54-self-learning-universal-lintas-proyek)
+   * 5.3 [🧠 Self-Learning Universal Lintas-Proyek](#54-self-learning-universal-lintas-proyek)
 6. [Tutorial Setup PC/Laptop Baru dari Nol (Fresh Install Windows 10/11) & OpenRouter MCP](#6-tutorial-setup-pclaptop-baru-dari-nol-fresh-install-windows-1011--openrouter-mcp)
    * 6.1 [Tahap 1: Persiapan Dasar Windows 10/11 Baru](#61-tahap-1-persiapan-dasar-windows-1011-baru)
    * 6.2 [Tahap 2: Persiapan Akun & Saldo AI](#62-tahap-2-persiapan-akun--saldo-ai)
@@ -31,9 +30,10 @@ Dokumentasi komprehensif yang mengkonsolidasikan seluruh tutorial, panduan, dan 
    * 6.5 [Tahap 5: Verifikasi & Uji Koneksi](#65-tahap-5-verifikasi--uji-koneksi)
    * 6.6 [Tahap 6: Katalog Model Pilihan & Update Otomatis](#66-tahap-6-katalog-model-pilihan--update-otomatis)
    * 6.7 [Mode Otak-Tangan: Iterative Debug Loop & Session Cache](#67-mode-otak-tangan-iterative-debug-loop--session-cache)
-7. [Katalog 15 Skill Universal & Panduan Penggunaan](#7-katalog-15-skill-universal--panduan-penggunaan)
+7. [Katalog 14 Skill Universal & Panduan Penggunaan](#7-katalog-14-skill-universal--panduan-penggunaan)
 8. [Arsitektur Hybrid Antigravity + Aider On-Demand (`:free` First) + Sinergi Hardware Lokal](#8-arsitektur-hybrid-antigravity--aider-on-demand-free-first--sinergi-hardware-lokal)
 9. [Otomasi Pemeliharaan, Sinkronisasi Database, & Universal Updater Lintas-Proyek](#9-otomasi-pemeliharaan-sinkronisasi-database--universal-updater-lintas-proyek)
+10. [Guardrail Hooks Antigravity & Pre-Push Security Audit (`agy_hooks/` & `audit_vibe_security.py`)](#10-guardrail-hooks-antigravity--pre-push-security-audit)
 
 ---
 
@@ -350,9 +350,9 @@ Direktori `vibe_tools/` dirancang sebagai modul universal portabel yang dapat di
 Jika Anda sering berpindah antara PC utama dan Laptop, gunakan langkah berikut agar perubahan lokal di kedua perangkat **tidak saling menimpa atau hilang**:
 
 1. **Di Perangkat Pertama (Sebelum Berpindah)**:
-   Dorong pembaruan lokal Anda ke repositori GitHub:
+   Dorong pembaruan lokal Anda ke repositori GitHub (otomatis menjalankan *Pre-Push Security Audit* sebelum commit/push):
    ```powershell
-   python vibe_tools/push_to_github.py
+   python vibe_tools/push_vibe_tools.py
    ```
 2. **Di Perangkat Kedua (Saat Membuka Proyek)**:
    Jika perangkat kedua juga memiliki editan lokal, gunakan perintah *rebase with autostash*:
@@ -395,9 +395,11 @@ Bagi pengembang global yang ingin berkontribusi menyempurnakan `vibe_tools`:
    cd vibe-tools
    git checkout -b feat/fitur-baru-keren
    ```
-3. Lakukan modifikasi, pastikan kode mematuhi batas `< 250 baris`, lulus verifikasi sintaks:
+3. Lakukan modifikasi, pastikan kode mematuhi batas `< 250 baris`, lulus verifikasi sintaks, simbol, & audit keamanan:
    ```powershell
    python -m py_compile <file_yang_diubah>
+   python -m pyflakes <file_yang_diubah>
+   python vibe_tools/audit_vibe_security.py --strict
    ```
 4. Push dan buat **Pull Request**:
    ```bash
@@ -445,19 +447,8 @@ python vibe_tools/install_hermes_antigravity.py
 ```
 Skrip akan mengunduh Hermes Agent, memasang dependensi, menyalin bridge `hermes_mcp.py` ke `~/.gemini/`, dan mendaftarkannya ke `mcp_config.json`.
 
-<a id="53-pemasangan-manual-langkah-demi-langkah"></a>
-### 🛠️ 5.3 Pemasangan Manual Langkah Demi Langkah
-1. Clone repositori: `git clone https://github.com/NousResearch/hermes-agent.git C:/hermes_env/hermes-agent`
-2. Install paket: `pip install -e C:/hermes_env/hermes-agent`
-3. Atur model default di terminal:
-   ```cmd
-   hermes config set model "deepseek/deepseek-chat"
-   ```
-4. Salin `vibe_tools/hermes_mcp.py` ke `%USERPROFILE%/.gemini/hermes_mcp.py`.
-5. Daftarkan di `%USERPROFILE%/.gemini/config/mcp_config.json`.
-
 <a id="54-self-learning-universal-lintas-proyek"></a>
-### 🧠 5.4 Self-Learning Universal Lintas-Proyek
+### 🧠 5.3 Self-Learning Universal Lintas-Proyek
 
 Hermes Agent memiliki keunggulan **Self-Learning** yang dapat mengingat pelajaran arsitektur dan kesalahan koding secara permanen di `%USERPROFILE%/.hermes/memories/MEMORY.md`.
 
@@ -557,31 +548,31 @@ Server MCP OpenRouter mendukung siklus **Scientific Debugging Loop** menggunakan
   * `[SOLUSI_KODE]`: Instruksi perbaikan presisi saat status `SELESAI`.
   * `[PELAJARAN_KUNCI]`: Rangkuman 1–2 kalimat akar masalah & pencegahannya untuk *self-learning*.
 
-> 💰 **Keuntungan Token & Biaya:** Gemini Flash menjalankan seluruh uji coba terminal, kompilasi sintaks, dan inspeksi berkas lokal secara **gratis** ($0), sedangkan Claude hanya menerima ringkasan hasil tes padat (< 2.500 token), menghemat biaya API hingga **> 90%** dan menjaga batas harian `$1.00/hari` tetap aman.
+> 💰 **Keuntungan Token & Biaya:** Coordinator Gemini menjalankan seluruh uji coba terminal, kompilasi sintaks, dan inspeksi berkas lokal secara **gratis** (`\$0`), sedangkan Claude hanya menerima ringkasan hasil tes padat (`< 2.500 token`), menghemat biaya API hingga **> 90%**.
 
 ---
 
-## 7. Katalog 15 Skill Universal & Panduan Penggunaan
+<a id="7-katalog-14-skill-universal--panduan-penggunaan"></a>
+## 7. Katalog 14 Skill Universal & Panduan Penggunaan
 
-Folder `vibe_tools/skills` terhubung secara global ke `~/.gemini/config/skills` melalui Windows NTFS Junction (`sync_universal.py`).
+Folder `vibe_tools/skills` terhubung secara global ke `~/.gemini/config/skills` melalui Windows NTFS Junction (`python vibe_tools/sync_universal.py`). *(Catatan: `/grill-me` aktif sebagai rule & slash-command wawancara arsitektur di `vibe_tools/rules/grill-me.md`.)*
 
 | Perintah | Deskripsi Singkat | Contoh Prompt Universal |
 | :--- | :--- | :--- |
 | **`/ask-matt`** | Router penunjuk jalan rekayasa perangkat lunak | `"/ask-matt apa langkah terbaik untuk fitur ini?"` |
-| **`/grill-me`** | Interview arsitektur interaktif satu per satu | `"/grill-me interogasi rancangan modul data cache"` |
-| **`/grill-with-docs`** | Domain glossary & Architectural Decision Records (ADR) | `"/grill-with-docs buat ADR untuk pemilihan database"` |
-| **`/to-spec`** | Formalisasi spesifikasi teknis modular (< 300 baris) | `"/to-spec buat spec teknis modul auth"` |
+| **`/to-spec`** | Formalisasi spesifikasi teknis modular (`< 300 baris`) | `"/to-spec buat spec teknis modul auth"` |
 | **`/to-tickets`** | Pemecah spesifikasi jadi tiket terurut | `"/to-tickets pecah spec menjadi tiket terurut"` |
-| **`/implement`** | Eksekusi tiket disiplin berurutan | `"/implement kerjakan tiket nomor 1"` |
+| **`/implement`** | Eksekusi tiket berurutan + **Final Verification Loop 4 tahap** | `"/implement kerjakan tiket nomor 1"` |
 | **`/tdd`** | Siklus Red-Green-Refactor berbasis pytest | `"/tdd buat fungsi hitung durasi dengan pytest"` |
-| **`/diagnosing-bugs`**| Pelacak bug via reproduksi tes gagal terlebih dahulu | `"/diagnosing-bugs telusuri penyebab KeyError di line 40"` |
-| **`/code-review`** | Audit kepatuhan 3-sumbu (<300 baris, tiket, & Ponytail) | `"/code-review audit perubahan pada src/app.py"` |
-| **`/ponytail`** | Anti-over-engineering 7 tangga & stdlib-first (lite/full/ultra) | `"/ponytail sederhanakan kode agar pakai stdlib Python"` |
-| **`/modular-refactor`**| Pemecah script monolitik (>300 baris) tanpa regresi | `"/modular-refactor pecah src/processor.py"` |
-| **`/unit-test-generator`**| Generator tes isolasi mock fixtures | `"/unit-test-generator buat tes untuk src/api_client.py"` |
+| **`/diagnosing-bugs`** | Pelacak bug via reproduksi tes gagal terlebih dahulu | `"/diagnosing-bugs telusuri penyebab KeyError di line 40"` |
+| **`/code-review`** | Audit 3-sumbu (`< 300 baris`, tiket, Ponytail) + **Verification Loop Check** | `"/code-review audit perubahan pada src/app.py"` |
+| **`/ponytail`** | Anti-over-engineering 7 tangga & stdlib-first (`lite`/`full`/`ultra`) | `"/ponytail sederhanakan kode agar pakai stdlib Python"` |
+| **`/modular-refactor`** | Pemecah script monolitik (`> 300 baris`) via Facade Pattern tanpa regresi | `"/modular-refactor pecah src/processor.py"` |
+| **`/unit-test-generator`** | Generator tes isolasi mock fixtures | `"/unit-test-generator buat tes untuk src/api_client.py"` |
 | **`/graphify`** | Peta dependensi kode AST & GraphRAG lokal | `"/graphify petakan dependensi fungsi di folder src"` |
 | **`/handoff`** | Kompresi konteks percakapan untuk ganti chat/model | `"/handoff rangkum sesi kerja ini ke dokumen handoff"` |
-| **`/retro`** | Retrospeksi & penyempurnaan rules guardrails | `"/retro evaluasi proses pengerjaan fitur tadi"` |
+| **`/retro`** | Retrospeksi + **Instinct Extraction Format 4 baris** (*Continuous Learning*) | `"/retro evaluasi sesi ini & ekstrak instinct baru"` |
+| **`/reverse-engineer-anything`** | Panduan analisis biner, Electron/JS, & firmware via REA MCP | `"/reverse-engineer-anything analisis binary target"` |
 
 📖 Panduan detail setiap skill tersedia di: [**`vibe_tools/skills/README.md`**](skills/README.md).
 
@@ -622,11 +613,36 @@ Mengekstrak intisari percakapan nyata dari database Antigravity IDE (`monitor/mo
 python vibe_tools/doc_db_extractor.py 2
 ```
 
-### 🔧 9.3 Saklar Toggle REA MCP (`rea_tool.py`)
-```powershell
-# Nonaktifkan REA MCP (DEFAULT - Menghemat ~25.000 token per pesan)
-python vibe_tools/rea_tool.py --disable
+---
 
-# Aktifkan hanya saat butuh reverse engineering biner
-python vibe_tools/rea_tool.py --enable
+<a id="10-guardrail-hooks-antigravity--pre-push-security-audit"></a>
+## 10. Guardrail Hooks Antigravity & Pre-Push Security Audit (`agy_hooks/` & `audit_vibe_security.py`)
+
+Adaptasi ramping dari pola terbaik *agentic harness* (tanpa *token bloat*) agar pengaman kritis berjalan secara **deterministik di level runtime**, bukan sekadar mengandalkan ingatan teks LLM.
+
+### 🛡️ 10.1 Antigravity Lifecycle Hooks (`vibe_tools/agy_hooks/`)
+Terhubung otomatis secara global ke `~/.gemini/config/agy_hooks` dan di-*merge* aman ke `~/.gemini/config/hooks.json` lewat `python vibe_tools/sync_universal.py`:
+* **`agy_pre_tool_guard.py` (`PreToolUse` pada `run_command`)**:
+  * **Hard Block (`deny`):** Memblokir otomatis perintah destruktif (`git push --force/-f`, `git reset --hard`, `git clean -fd`, `rm -rf /`, `Remove-Item -Recurse -Force` pada root/home, format/del drive sistem).
+  * **Konfirmasi Wajib (`force_ask`):** Mencegah `git commit` dan `git push` berjalan otomatis tanpa persetujuan eksplisit pengguna di UI.
+* **`agy_post_edit_pygate.py` (`PostToolUse` pada `edit_file|write_file`)**:
+  * Menjalankan `py_compile` + deteksi `pyflakes` kritis (*undefined name*, *syntax error*, *duplicate argument*) secara in-process pada setiap file `.py` yang diubah.
+  * Mengembalikan `{}` saat bersih (**0 token noise**), dan langsung menampilkan `[PYGATE ERROR]` di hasil tool jika ditemukan kesalahan agar agent segera memperbaikinya.
+
+```powershell
+# Sinkronkan Skills, Rules, Antigravity Hooks, & Memori Hermes secara global
+python vibe_tools/sync_universal.py
+```
+
+### 🔒 10.2 Pre-Push Security Audit (`vibe_tools/audit_vibe_security.py`)
+Skrip audit keamanan & integritas konfigurasi universal (murni Python stdlib) yang berjalan otomatis sebagai *pre-push gate* di dalam `push_vibe_tools.py` dan juga dapat dijalankan mandiri:
+* **`[BLOCK]` (Menghentikan Push):** Kebocoran API key/token (OpenRouter, OpenAI/Anthropic, GitHub PAT, Google, AWS, Slack, Private Key), berkas sensitif (`.env`, `cookies.txt`, `credentials.json`, `*.pem`/`*.key`), berkas `.json` rusak (`hooks.json`/MCP schema), serta YAML frontmatter rusak di `rules/*.md` (termasuk bug `globs: [...]`).
+* **`[WARN]` (Peringatan Privasi):** Path lokal Windows dengan nama user nyata atau path `My Drive` yang tertinggal di repo publik.
+
+```powershell
+# Audit seluruh repositori vibe_tools secara mandiri
+python vibe_tools/audit_vibe_security.py
+
+# Mode ketat (peringatan WARN juga mengembalikan exit code 1)
+python vibe_tools/audit_vibe_security.py --strict
 ```

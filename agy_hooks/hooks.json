@@ -1,0 +1,32 @@
+{
+  "vibe-pre-tool-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python agy_hooks/agy_pre_tool_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "vibe-post-edit-pygate": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python agy_hooks/agy_post_edit_pygate.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
