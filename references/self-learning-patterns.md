@@ -10,6 +10,8 @@
 - **20–24**: Relative Path & `mkdir(parents=True)`, Qt Signal Cascade (`QSignalBlocker`) & Explicit Apply Gate, Local vs Cloud Word-Level Timestamps, Keyless Media Scraper & `Download-Then-Play` Qt6 Preview, SSR/RSC Pagination & Virtualized `QMovie` Grid
 - **25–28**: NLE `Pan`/`Tilt` Scale & Proxy Calibration, Tiered Entity Priority & Cache Hash Isolation, Qt `setCellWidget` Padding & `&` Mnemonic Escape, 24-bit PCM (`sampwidth=3`) Decoding & Unique Unknown Speaker Ordinals
 - **29–33**: Windows UTF-8 Sidecars (`cp1252`), NLE Fusion Templates, Tauri/Rust Async `Drop` Guard & Clipboard Relay, NLE Audio-Only Render, Python Inline JS `SyntaxError` & Webview Sandbox Modals
+- **34–41**: `yt-dlp` Impersonation, Offline Interactive Blueprints, 2-Layer Auto-Sync Spec, NLE Fusion RPC Commit Quirk, Still Headroom & Bin Hygiene, & React Effect Clobbering
+- **42–46**: NLE Still-Image Comp Canvas vs Timeline Space, NLE Boot-Race Watchdog & Sidecar Respawn, Cross-Tab Shared Raw Cache (TTL + LRU), Centralized Custom Asset Dir Sync Across Sidecars, & Strict Overlay Filtering + Post-Placement SFX Alignment
 
 ***
 
@@ -118,3 +120,51 @@
 33. **Python Inline JS `SyntaxError` & Webview Sandbox Modal Blocking**:
     - Writing inline `<script>` inside standard Python triple-quoted strings (`"""..."""`) turns `\n` into literal newlines inside JS strings, killing the entire script block; always use Python raw strings (`r"""..."""`) and validate rendered JS with `node --check`.
     - Sandboxed `<iframe>` webviews / IDE Simple Browsers block `window.confirm()` (returning `false`) and ignore `window.alert()`; use inline DOM dialogs/toasts and check `if (document.readyState === 'loading')` before registering `DOMContentLoaded`.
+34. **Subprocess Non-Zero Exit Misclassified as `CANCELLED` & Silent Log Callbacks**:
+    - Never map `Ok(false)` (`status.success() == false`) to `CANCELLED`; return `CANCELLED` **only** when `cancel_flag.load(...) == true`, and capture the last `ERROR:` stderr line to surface the real subprocess failure.
+    - Never pass no-op log callbacks (`|_, _| {}`) to external CLI runners (`yt-dlp`, `ffmpeg`, headless browsers); always forward logs to the app's console buffer/event stream, and reset `cancel_flag.store(false)` at the entry of every command that reads it.
+35. **Tauri v2 Mixed-DPI Multi-Monitor Window Shrink (`WM_DPICHANGED`) & `inner_size` Pairing**:
+    - On Windows multi-monitor setups with different DPI scales, calling `set_size` before `set_position` triggers `WM_DPICHANGED` upon moving to the target monitor, shrinking the window on every restart.
+    - Always restore in order `set_position(PhysicalPosition)` -> `set_size(PhysicalSize)` -> brief settle (~120ms) + re-apply -> `maximize()` -> enable `window_restored` persistence gate afterwards. Pair `outer_position()` with `set_position()` and `inner_size()` (never `outer_size()`) with `set_size()`, validate titlebar intersection against `available_monitors()`, and ignore minimized coordinates (`<= -30000`).
+
+## Patterns 36–38: `yt-dlp` Impersonation, Offline Interactive Blueprints, & 2-Layer Auto-Sync Spec
+
+36. **`yt-dlp` Browser Impersonation Warning (`curl-cffi` vs Standalone Releases)**:
+    - `WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available.` is non-fatal (falls back to standard HTTP) and occurs when `yt-dlp` is installed via Python `pip` without optional `curl-cffi`.
+    - Fix dev environments via `pip install curl-cffi` and verify targets with `yt-dlp --list-impersonate-targets`; for portable distributions, prefer official standalone GitHub Release binaries which bundle `curl_cffi` natively.
+37. **Zero-Build Offline Architecture Blueprint (`file://` CORS-Free & Mobile Single-File Bundle)**:
+    - Avoid 3D WebGL (`Three.js`) and raw symbol hairballs for system blueprints; use `<40 KB` 2D SVG Swimlanes + CSS `stroke-dashoffset` data-pulse animations loaded via `<script src="blueprint_data.js">` (zero `fetch()`, immune to `file://` CORS).
+    - Separate auto-extracted code topology + **Drift Detection** (`unmapped_commands`, `orphan_invokes`, `unmapped_rpcs`) from curated concept cards (`lessons.json`), and emit a single-file inline HTML bundle (escaping `</script>` -> `<\/script>`) so Android/iOS mobile browsers that block sibling `.js` files render offline cleanly.
+38. **2-Layer Auto-Sync Spec & Blueprint Architecture (Universal Rule + Project Routing Table)**:
+    - Keep the sync rule 100% project-agnostic in shared toolkits (`auto-sync-spec.md`, zero local paths or private project names) while storing each repo's concrete `Area/File -> 0XX` **Spec Routing Table** inside its local `AGENTS.md`.
+    - Trigger same-turn spec updates and `sync_blueprint.py` refreshes automatically whenever behavior, bugfixes, or runtime dependencies change, preventing documentation rot across multi-workspace workflows.
+
+## Patterns 39–41: NLE Fusion RPC Commit Quirk, Still Headroom & Bin Hygiene, & React Effect Clobbering
+
+39. **NLE Python RPC Fusion Comp Commit Quirk & Native `MacroOperator` Injection**:
+    - Creating or mutating Fusion nodes via `tl_item.AddFusionComp()` + `comp.AddTool()` from external Python RPC can leave `COMPB_Modified = False`, causing the Edit Page to bypass the Fusion comp completely (no Fusion badge, raw unscaled/opaque image) even though Fusion Page displays it; `comp.Execute("comp:Paste(bmd.readfile(...))")` and `comp.Paste(dvr.readstring(...))` also fail silently for `MacroOperator` settings.
+    - Fix: export the base comp via `tl_item.ExportFusionComp(tmp, 1)`, splice the Lua `MacroOperator` block (including `CustomData.Path.Map["Setting:"] = "Templates:\\Edit\\Effects\\"` and `InstanceInput` entries with `Page = "Controls"`) directly before `MediaOut1`, and reload via `tl_item.ImportFusionComp(tmp)` — activating Edit Page rendering and Inspector Effects controls atomically. Verify Edit Page frames headlessly with `project.ExportCurrentFrameAsStill(path)`.
+40. **NLE Still Duration Cap vs Infinite Drag, Media Pool Bin Deduplication, & Playhead Append**:
+    - NLEs cap initial `AppendToTimeline` duration on Still images to `Standard Still Duration` (e.g., 5s), while plain Stills drag infinitely in Edit Page and `CompoundClip`s lock drag length to their inner timeline length.
+    - Fix: keep `<= still_cap` items as plain Stills (infinite drag); for `> still_cap` items, build a temporary-track `CompoundClip` with headroom (e.g., 60s) and trim via `AppendToTimeline(..., startFrame=0, endFrame=dur_f-1)`. On full batch re-insert, delete stale Media Pool bin clips after clearing timeline tracks to prevent duplicates; on playhead-insert mode (`GetCurrentTimecode` minus `GetStartTimecode`), preserve existing timeline/SFX tracks, pick a conflict-free track slot, and reuse existing Still `MediaPoolItem`s.
+41. **React `useEffect` Auto-Reload Clobbering User Selections (Unstable Callback Prop Dependency)**:
+    - Including an un-memoized parent callback prop (such as a logger helper) inside a `useCallback` / `useEffect` dependency list that hydrates state from disk triggers silent reloads on every parent re-render, reverting user checkbox toggles (`Select All` / `Clear`).
+    - Fix: store transient callback props in a `useRef` (`logRef.current = cb`) and guard one-shot disk hydration with a `lastLoadedKeyRef` so auto-load fires strictly when the active project/document key changes.
+
+## Patterns 42–46: NLE Still vs Compound Geometry, Boot-Race Watchdog, Shared LRU Cache, Custom Asset Sync, & Strict Overlay Filters
+
+42. **NLE Still-Image Comp Canvas vs Timeline Space (Single Placement Owner)**:
+    - Clip-level Fusion comps on non-16:9 still images inherit the **source image resolution** (`W×H`, e.g., `1080×285`), NOT the timeline resolution (`1920×1080` / `2560×1440`). Shifting a Fusion `Transform` inside a narrow still strip clips the graphic at its source DoD boundary and produces mismatched scales/positions versus 16:9 `CompoundClip`s.
+    - Fix: assign **one** owner for placement. Keep Fusion animation macros neutral (`Center=(0.5, 0.5)`, `Size=1.0`, animation-only) and drive all positioning/scaling through Edit Page `Pan`/`Tilt`/`Zoom`. Unify Stills and 16:9 `CompoundClip`s to identical screen pixels by computing `zoom` and target center from the visual card dimensions (`card_w × card_h`) while dividing `dx`/`dy` by each clip's actual Edit Page fitted scale (`fw_clip / cw`, `fh_clip / ch`) and applying `proxy_scale`.
+43. **NLE Boot-Race Watchdog, Sidecar Respawn on `RPC_TIMEOUT`, & Project Ready Gate**:
+    - Launching a heavy GUI NLE process and polling a persistent JSON-RPC sidecar with a short `ping` timeout (e.g., `2s`) can time out while the C-API DLL initializes, leaving stale responses in the stdin/stdout pipe or firing `CreateProject`/`LoadProject` while the previous project is still loading (`-32003`).
+    - Fix: use an `8s` `ping` timeout, kill and respawn the sidecar immediately on `RPC_TIMEOUT`, return an explicit `projectReady` readiness bit (verifying `ProjectManager` and `GetCurrentPage()` are active so Project Manager startup stalls surface actionable guidance), and wrap `ensure_project` in a settle+retry loop (`SaveProject()` + `GotoRootFolder()`) with a generous RPC timeout (`45s`).
+44. **Cross-Tab Shared Raw Asset Cache with Deterministic TTL + LRU Pruning**:
+    - When an upstream downloader fetches a large raw replay/metadata payload (100–200 MB NDJSON) into `%TEMP%` to produce a small CSV and deletes it, downstream renderers/tabs waste minutes re-downloading the exact same file.
+    - Fix: copy the downloaded raw artifact once into `<shared_assets_dir>/_cache/<kind>/<id>.json` and run deterministic pruning (e.g., `14d` TTL + `2 GB` LRU cap while always preserving at least the newest file). Route all upstream/downstream consumers through one `ensure_*_in_dir` helper.
+45. **Centralized Custom Asset Dir Sync Across Sidecars (Zero Hardcoded Paths)**:
+    - Hardcoding repository or legacy workspace paths inside Python/media sidecars for synthesized SFX, archives, or caches breaks synchronization whenever the user relocates their custom data directory and causes duplicate files across folders.
+    - Fix: derive all shared sub-paths (`rangkum_chat`, `assets/sfx`, `_cache/live_chat_raw`) from one persisted `dataAssetsDir` resolver in the host app, pass target paths explicitly in every RPC payload (e.g. `sfxDir`), and emit cross-tab sync events on folder change.
+46. **Strict Overlay Item Filtering & Post-Placement Companion SFX Alignment**:
+    - (a) Never identify specialized overlay clips on a shared video track using `isOverlayTrack || filenameRegex` (`OR`): arbitrary non-overlay clips (logos/watermarks) placed on that track will leak into bulk transforms. Always require strict filename/path regex matching.
+    - (b) When placing companion SFX (e.g. Pop-In/Pop-Out) for multi-track visual overlays, read actual `GetStart()`/`GetEnd()` **after** all visual clips have been placed (accounting for neighbor trims) and allocate audio tracks via `IntervalTrackAllocator` so adjacent SFX never clip or overwrite each other.

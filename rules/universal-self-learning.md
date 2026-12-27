@@ -5,7 +5,7 @@ description: Concise universal vibe-coding rules, /swarm auto-model orchestratio
 
 # Universal Self-Learning Core Rules (Lightweight Always-On)
 
-> **Deep Bug Archive (33 Patterns, On-Demand)**: Never paste domain bug notes here. Grep & read only the needed slice in `vibe_tools/references/self-learning-patterns.md` (SQLite ETL, CUDA DLLs, Qt6/QMovie, NLE SDK, ASR/24-bit PCM, scrapers, UTF-8 sidecars, Tauri Drop guards, Webview JS).
+> **Deep Bug Archive (46 Patterns, On-Demand)**: Never paste domain bug notes here. Grep & read only the needed slice in `vibe_tools/references/self-learning-patterns.md` (SQLite ETL, CUDA DLLs, Qt6/QMovie, NLE SDK/Fusion RPC commit & Still vs Compound placement, Resolve boot-race watchdog, shared LRU raw cache, custom asset dir sync, strict overlay filters, ASR/24-bit PCM, scrapers, UTF-8 sidecars, Tauri Drop guards/DPI, Webview JS/React effect clobber, yt-dlp impersonation, offline blueprints, 2-layer spec sync).
 
 ***
 
