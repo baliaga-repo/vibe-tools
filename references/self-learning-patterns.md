@@ -12,6 +12,7 @@
 - **29–33**: Windows UTF-8 Sidecars (`cp1252`), NLE Fusion Templates, Tauri/Rust Async `Drop` Guard & Clipboard Relay, NLE Audio-Only Render, Python Inline JS `SyntaxError` & Webview Sandbox Modals
 - **34–41**: `yt-dlp` Impersonation, Offline Interactive Blueprints, 2-Layer Auto-Sync Spec, NLE Fusion RPC Commit Quirk, Still Headroom & Bin Hygiene, & React Effect Clobbering
 - **42–46**: NLE Still-Image Comp Canvas vs Timeline Space, NLE Boot-Race Watchdog & Sidecar Respawn, Cross-Tab Shared Raw Cache (TTL + LRU), Centralized Custom Asset Dir Sync Across Sidecars, & Strict Overlay Filtering + Post-Placement SFX Alignment
+- **47–50**: PowerShell 5.1 NativeCommandError & Pure-ASCII Scripts, Portable Desktop Packaging (`portable.mode`, `Cargo.lock`, Tiered Setup), Safe Incremental Cloud Backup vs Full ZIP, & Rust Porting + Python Facade Refactoring (Deterministic DSP, Atomic WAV, Zero-Regression Re-Exports)
 
 ***
 
@@ -168,3 +169,17 @@
 46. **Strict Overlay Item Filtering & Post-Placement Companion SFX Alignment**:
     - (a) Never identify specialized overlay clips on a shared video track using `isOverlayTrack || filenameRegex` (`OR`): arbitrary non-overlay clips (logos/watermarks) placed on that track will leak into bulk transforms. Always require strict filename/path regex matching.
     - (b) When placing companion SFX (e.g. Pop-In/Pop-Out) for multi-track visual overlays, read actual `GetStart()`/`GetEnd()` **after** all visual clips have been placed (accounting for neighbor trims) and allocate audio tracks via `IntervalTrackAllocator` so adjacent SFX never clip or overwrite each other.
+
+## Patterns 47–50: PS 5.1 Hygiene, Portable Desktop Packaging, Incremental Cloud Backup, & Rust Port + Python Facade
+
+47. **PowerShell 5.1 `NativeCommandError` Guard & Pure-ASCII Scripts**:
+    - Under `$ErrorActionPreference = "Stop"`, Windows PowerShell 5.1 throws `NativeCommandError` whenever an external CLI (e.g., `gh repo view`, `robocopy`) writes to stderr or exits non-zero—even with `2>$null`—aborting before `$LASTEXITCODE` is checked. UTF-8 `.ps1` files without BOM also corrupt non-ASCII characters (emojis/em-dashes).
+    - Fix: author `.ps1` scripts in pure ASCII, temporarily toggle `$ErrorActionPreference = "Continue"` around probing CLIs (restoring `"Stop"` immediately after capturing `$LASTEXITCODE`), treat `robocopy` exit codes `0..7` as success (`>= 8` error), avoid PS7+ operators (`&&`, `??`), and always quote paths containing `&`.
+48. **Portable Desktop Packaging (`portable.mode`, `Cargo.lock` Policy, & Tiered Auto-Setup)**:
+    - Requiring fresh PCs to install 4+ GB build toolchains (Rust/MSVC/Node) + 2.5 GB GPU ML wheels just to run a desktop app defeats portability. Also, unanchored `.gitignore` rules like `bin/` accidentally ignore Rust `src/bin/`, and ignoring `Cargo.lock` breaks reproducible binary builds.
+    - Fix: commit `Cargo.lock`, anchor binary/build ignores (`/bin/`, `/sidecars/bin/`, `/dist_portable/`, `/.venv*/`), support a side-by-side `portable.mode` marker for app state (dev -> repo root, installed -> `%APPDATA%`), and tier first-run setup into Tier 0 (core CLIs into `./bin/`), Tier 1 (stdlib runtime), and Tier 2 (optional isolated `.venv_ml` with auto GPU/CPU choice).
+49. **Safe Incremental Cloud Backup (`robocopy /E /XO`) vs Full ZIP for Pre-Compressed Media**:
+    - Zipping multi-GB folders of already-compressed media (MP4/PNG/MP3/GIF) yields negligible shrinkage while forcing full multi-GB re-uploads on every tiny change.
+    - Fix: use 1-way additive incremental sync (`robocopy /E /XO /FFT`, avoiding `/MIR` by default so accidental local deletions never wipe cloud backups, excluding `_cache`/`*.tmp`), paired with a tiny rolling ZIP snapshot (e.g. keep last 4) exclusively for small JSON/text config directories to preserve point-in-time rollback.
+50. **Rust Porting + Python Facade Refactoring (Deterministic DSP, Atomic WAV, & Zero-Regression Re-Exports)**:
+    - When porting pure logic/DSP from Python sidecars to Rust: (a) do not chase bit-parity with Python's Mersenne Twister—use a fixed-seed `xorshift32`, write RIFF WAVs atomically (`*.wav.tmp -> rename`), and keep creation idempotent (`if path.exists() { skip }`) so user-customized assets are never overwritten; (b) pass precomputed plans/paths via `#[serde(default)]` optional RPC fields so legacy callers/mocks stay green; (c) when splitting monolithic Python sidecars (`> 300` lines) via the Facade Pattern, extract inner orchestrator phases first so every submodule stays `< 300` lines, enforce one-way imports (zero circular imports), and re-export all public & private symbols in the original facade file.
